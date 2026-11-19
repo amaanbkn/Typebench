@@ -1,0 +1,48 @@
+{
+  "reportId": "reliability_v0.0.1-real_ts-solver_2x_2026-11-19_mwnfgdv9",
+  "releaseVersion": "0.0.1-real",
+  "datasetFingerprint": "sha256:b989cab5d6361d5cd8b31e83c78731ca5aa6e3a62000d6f65a4aa5bfd470f798",
+  "agentName": "ts-solver",
+  "trialsCount": 2,
+  "totalTasks": 1,
+  "evaluatedTasks": 1,
+  "evaluatedTrials": 2,
+  "infrastructureFailures": 0,
+  "passAt1": 100,
+  "meanScore": 100,
+  "scoreStdDev": 0,
+  "confidenceInterval95": [
+    100,
+    100
+  ],
+  "consistencyRate": 100,
+  "flakyTasksCount": 0,
+  "flakyTaskIds": [],
+  "totalDurationMs": 652,
+  "timestamp": "2026-11-19T10:48:45.621Z",
+  "tasks": {
+    "fixture-real-calc-task": {
+      "taskId": "fixture-real-calc-task",
+      "repository": "calc",
+      "trialsCount": 2,
+      "evaluatedTrials": 2,
+      "infrastructureFailures": 0,
+      "solvedTrials": 2,
+      "failedTrials": 0,
+      "passRate": 100,
+      "passAt1": 1,
+      "isConsistent": true,
+      "isFlaky": false,
+      "scores": [
+        100,
+        100
+      ],
+      "meanScore": 100,
+      "scoreStdDev": 0
+    }
+  },
+  "runReportIds": [
+    "benchmark_v0.0.1-real_ts-solver_2026-11-19_mwnfgdd5",
+    "benchmark_v0.0.1-real_ts-solver_2026-11-19_mwnfgdml"
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "reportId": "reliability_v0.0.1-proto_test-protocol-solver_2x_2026-11-19_mwnfgcm6",
+  "releaseVersion": "0.0.1-proto",
+  "datasetFingerprint": "sha256:62fb060498f98215503531dd34dfaa90c30a58d981a5a0e7bb82d913d249254a",
+  "agentName": "test-protocol-solver",
+  "trialsCount": 2,
+  "totalTasks": 1,
+  "evaluatedTasks": 1,
+  "evaluatedTrials": 2,
+  "infrastructureFailures": 0,
+  "passAt1": 100,
+  "meanScore": 100,
+  "scoreStdDev": 0,
+  "confidenceInterval95": [
+    100,
+    100
+  ],
+  "consistencyRate": 100,
+  "flakyTasksCount": 0,
+  "flakyTaskIds": [],
+  "totalDurationMs": 653,
+  "timestamp": "2026-11-19T10:48:43.998Z",
+  "tasks": {
+    "fixture-protocol-task": {
+      "taskId": "fixture-protocol-task",
+      "repository": "calc",
+      "trialsCount": 2,
+      "evaluatedTrials": 2,
+      "infrastructureFailures": 0,
+      "solvedTrials": 2,
+      "failedTrials": 0,
+      "passRate": 100,
+      "passAt1": 1,
+      "isConsistent": true,
+      "isFlaky": false,
+      "scores": [
+        100,
+        100
+      ],
+      "meanScore": 100,
+      "scoreStdDev": 0
+    }
+  },
+  "runReportIds": [
+    "benchmark_v0.0.1-proto_test-protocol-solver_2026-11-19_mwnfgc40",
+    "benchmark_v0.0.1-proto_test-protocol-solver_2026-11-19_mwnfgcd2"
+  ]
+}
