@@ -9,6 +9,8 @@ export type AgentStatus =
   | 'timeout'
   | 'infrastructure_failure';
 
+export type AgentType = 'model-backed' | 'heuristic' | 'test-only' | 'stub';
+
 export interface AgentEnvironmentInfo {
   nodeVersion?: string;
   packageManager?: string;
@@ -30,6 +32,9 @@ export interface AgentResult {
   runId: string;
   taskId: string;
   agentName: string;
+  agentType?: AgentType;
+  provider?: string;
+  model?: string;
   status: AgentStatus;
   exitCode: number;
   durationMs: number;
@@ -47,6 +52,9 @@ export interface CodingAgent {
    * Unique name of the agent (e.g. 'mock', 'nemotron', 'claude-3-5-sonnet')
    */
   readonly name: string;
+  readonly agentType?: AgentType;
+  readonly provider?: string;
+  readonly model?: string;
 
   /**
    * Optional initialization step before starting task executions (e.g. validating API keys)

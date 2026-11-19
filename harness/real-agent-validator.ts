@@ -27,11 +27,14 @@ export interface AgentValidationReport {
   timestamp: string;
   totalTasksAttempted: number;
   trialsPerTask: number;
-  passAt1: number;
-  meanScore: number;
-  scoreStdDev: number;
-  confidenceInterval95: [number, number];
-  consistencyRate: number;
+  evaluatedTasks: number;
+  evaluatedTrials: number;
+  infrastructureFailures: number;
+  passAt1: number | null;
+  meanScore: number | null;
+  scoreStdDev: number | null;
+  confidenceInterval95: [number, number] | null;
+  consistencyRate: number | null;
   flakyTasksCount: number;
   totalDurationMs: number;
   protocolRunId: string;
@@ -93,8 +96,9 @@ export async function validateRealAgentExecution(
     `Verified release SHA-256 fingerprint: ${protocolReport.datasetFingerprint}`,
     `Standardized Protocol v${protocolReport.protocolVersion} enforced with 70/15/15 scoring`,
     `Agent attempted ${protocolReport.totalTasks} task(s) across ${protocolReport.trialsPerAgent} independent trial(s)`,
-    `Pass@1: ${summary.passAt1.toFixed(1)}% | Mean Score: ${summary.meanScore.toFixed(1)}/100 | Score StdDev: ±${summary.scoreStdDev.toFixed(2)}`,
-    `Consistency Rate: ${summary.consistencyRate.toFixed(1)}% | Flaky Tasks: ${summary.flakyTasksCount}`,
+    `Evaluated ${summary.evaluatedTasks} task(s) across ${summary.evaluatedTrials} task-trial(s); ${summary.infrastructureFailures} infrastructure failure(s)`,
+    `Pass@1: ${summary.passAt1 === null ? 'N/A' : `${summary.passAt1.toFixed(1)}%`} | Mean Score: ${summary.meanScore === null ? 'N/A' : `${summary.meanScore.toFixed(1)}/100`} | Score StdDev: ${summary.scoreStdDev === null ? 'N/A' : `±${summary.scoreStdDev.toFixed(2)}`}`,
+    `Consistency Rate: ${summary.consistencyRate === null ? 'N/A' : `${summary.consistencyRate.toFixed(1)}%`} | Flaky Tasks: ${summary.flakyTasksCount}`,
   ];
 
   const dateStr = new Date().toISOString().slice(0, 10);
@@ -109,6 +113,9 @@ export async function validateRealAgentExecution(
     timestamp: new Date().toISOString(),
     totalTasksAttempted: protocolReport.totalTasks,
     trialsPerTask: protocolReport.trialsPerAgent,
+    evaluatedTasks: summary.evaluatedTasks,
+    evaluatedTrials: summary.evaluatedTrials,
+    infrastructureFailures: summary.infrastructureFailures,
     passAt1: summary.passAt1,
     meanScore: summary.meanScore,
     scoreStdDev: summary.scoreStdDev,
@@ -118,7 +125,7 @@ export async function validateRealAgentExecution(
     totalDurationMs: summary.totalDurationMs,
     protocolRunId: protocolReport.protocolRunId,
     reliabilityReportId: summary.reliabilityReportId,
-    isEndToEndValid: true,
+    isEndToEndValid: summary.infrastructureFailures === 0,
     validationNotes,
   };
 
@@ -152,7 +159,9 @@ export function formatAgentValidationSummary(report: AgentValidationReport): str
   lines.push(`Target Agent        : ${report.agentName}`);
   lines.push(`Release Version     : v${report.releaseVersion}`);
   lines.push(`Dataset Fingerprint : ${report.datasetFingerprint}`);
-  lines.push(`Validation Status   : 🛡️  [END-TO-END VALIDATED]`);
+  lines.push(
+    `Validation Status   : ${report.isEndToEndValid ? '🛡️  [END-TO-END VALIDATED]' : '⚠️  [INFRASTRUCTURE INCOMPLETE]'}`,
+  );
   lines.push(`Total Duration      : ${(report.totalDurationMs / 1000).toFixed(1)}s\n`);
 
   lines.push(
@@ -162,19 +171,19 @@ export function formatAgentValidationSummary(report: AgentValidationReport): str
     `| -------------------------- | ----------------- | ----------------------------------------------- |`
   );
   lines.push(
-    `| Pass@1 (Resolved@1)        | ${`${report.passAt1.toFixed(1)}%`.padEnd(17, ' ')} | Probability of 1st-trial success                |`
+    `| Pass@1 (Resolved@1)        | ${`${report.passAt1 === null ? 'N/A' : `${report.passAt1.toFixed(1)}%`}`.padEnd(17, ' ')} | Probability of 1st-trial success                |`
   );
   lines.push(
-    `| Mean Benchmark Score       | ${`${report.meanScore.toFixed(1)} / 100`.padEnd(17, ' ')} | 70/15/15 deterministic scoring metric           |`
+    `| Mean Benchmark Score       | ${`${report.meanScore === null ? 'N/A' : `${report.meanScore.toFixed(1)} / 100`}`.padEnd(17, ' ')} | 70/15/15 deterministic scoring metric           |`
   );
   lines.push(
-    `| Score Dispersion (σ)       | ${`±${report.scoreStdDev.toFixed(2)} pts`.padEnd(17, ' ')} | Sample standard deviation across trials         |`
+    `| Score Dispersion (σ)       | ${`${report.scoreStdDev === null ? 'N/A' : `±${report.scoreStdDev.toFixed(2)} pts`}`.padEnd(17, ' ')} | Sample standard deviation across trials         |`
   );
   lines.push(
-    `| 95% Confidence Interval    | ${`[${report.confidenceInterval95[0]}, ${report.confidenceInterval95[1]}]`.padEnd(17, ' ')} | Estimated mean score interval                   |`
+    `| 95% Confidence Interval    | ${`${report.confidenceInterval95 === null ? 'N/A' : `[${report.confidenceInterval95[0]}, ${report.confidenceInterval95[1]}]`}`.padEnd(17, ' ')} | Estimated mean score interval                   |`
   );
   lines.push(
-    `| Task Consistency Rate      | ${`${report.consistencyRate.toFixed(1)}%`.padEnd(17, ' ')} | Non-stochastic outcome percentage               |`
+    `| Task Consistency Rate      | ${`${report.consistencyRate === null ? 'N/A' : `${report.consistencyRate.toFixed(1)}%`}`.padEnd(17, ' ')} | Evaluable task outcome consistency              |`
   );
   lines.push(
     `| Flaky Tasks Count          | ${`${report.flakyTasksCount}`.padEnd(17, ' ')} | Tasks with stochastic outcome flips             |`

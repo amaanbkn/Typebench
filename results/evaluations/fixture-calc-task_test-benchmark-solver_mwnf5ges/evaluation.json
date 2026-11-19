@@ -1,0 +1,20 @@
+{
+  "runId": "fixture-calc-task_test-benchmark-solver_mwnf5ges",
+  "taskId": "fixture-calc-task",
+  "agentName": "test-benchmark-solver",
+  "status": "solved",
+  "benchmarkTests": {
+    "command": "node test.cjs",
+    "exitCode": 0,
+    "passed": true,
+    "durationMs": 28,
+    "status": "passed",
+    "stdoutSnippet": "Test Passed",
+    "stderrSnippet": ""
+  },
+  "changedFiles": [
+    "calc.cjs"
+  ],
+  "durationMs": 261,
+  "timestamp": "2026-11-19T10:40:16.039Z"
+}

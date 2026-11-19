@@ -18,6 +18,7 @@ import {
 import mockAgent from './mock/index.js';
 import nemotronAgent from './nemotron/index.js';
 import tsSolverAgent from './ts-solver/index.js';
+import openaiAgent from './openai/index.js';
 
 export interface TaskDefinitionInput {
   taskId: string;
@@ -43,6 +44,7 @@ const AGENT_REGISTRY: Record<string, CodingAgent> = {
   mock: mockAgent,
   nemotron: nemotronAgent,
   'ts-solver': tsSolverAgent,
+  openai: openaiAgent,
 };
 
 export function registerAgent(agent: CodingAgent): void {
@@ -280,6 +282,9 @@ export async function executeAgentOnTask(
 
     const timeoutPromise = new Promise<{
       agentName: string;
+      agentType?: AgentResult['agentType'];
+      provider?: string;
+      model?: string;
       status: AgentStatus;
       exitCode: number;
       durationMs: number;
@@ -321,6 +326,9 @@ export async function executeAgentOnTask(
       runId,
       taskId: taskConfig.taskId,
       agentName: agent.name,
+      agentType: agentOutput.agentType ?? agent.agentType,
+      provider: agentOutput.provider ?? agent.provider,
+      model: agentOutput.model ?? agent.model,
       status: agentOutput.status,
       exitCode: agentOutput.exitCode,
       durationMs,
@@ -362,6 +370,9 @@ export async function executeAgentOnTask(
       runId,
       taskId: taskConfig ? taskConfig.taskId : 'unknown',
       agentName: agent.name,
+      agentType: agent.agentType,
+      provider: agent.provider,
+      model: agent.model,
       status: 'infrastructure_failure',
       exitCode: 1,
       durationMs,

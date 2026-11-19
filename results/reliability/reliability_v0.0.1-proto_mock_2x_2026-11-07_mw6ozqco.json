@@ -1,0 +1,43 @@
+{
+  "reportId": "reliability_v0.0.1-proto_mock_2x_2026-11-07_mw6ozqco",
+  "releaseVersion": "0.0.1-proto",
+  "datasetFingerprint": "sha256:193f60e643825de1e472657d1aaf0a4d05a7f9813179c15ac203d837929e0ca8",
+  "agentName": "mock",
+  "trialsCount": 2,
+  "totalTasks": 1,
+  "passAt1": 0,
+  "meanScore": 0,
+  "scoreStdDev": 0,
+  "confidenceInterval95": [
+    0,
+    0
+  ],
+  "consistencyRate": 100,
+  "flakyTasksCount": 0,
+  "flakyTaskIds": [],
+  "totalDurationMs": 681,
+  "timestamp": "2026-11-07T17:43:39.816Z",
+  "tasks": {
+    "fixture-protocol-task": {
+      "taskId": "fixture-protocol-task",
+      "repository": "calc",
+      "trialsCount": 2,
+      "solvedTrials": 0,
+      "failedTrials": 2,
+      "passRate": 0,
+      "passAt1": 0,
+      "isConsistent": true,
+      "isFlaky": false,
+      "scores": [
+        0,
+        0
+      ],
+      "meanScore": 0,
+      "scoreStdDev": 0
+    }
+  },
+  "runReportIds": [
+    "benchmark_v0.0.1-proto_mock_2026-11-07_mw6ozpts",
+    "benchmark_v0.0.1-proto_mock_2026-11-07_mw6ozq3a"
+  ]
+}

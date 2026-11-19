@@ -3,7 +3,7 @@
  * Evaluates candidate tasks against strict quality gates prioritizing quality over quantity.
  */
 
-import { ScoredCandidate } from '../scripts/candidate-discovery.js';
+import { CandidateCommit } from '../scripts/candidate-discovery.js';
 import { ValidationReport } from '../scripts/validate-candidate.js';
 
 export interface QualityCriteria {
@@ -34,7 +34,7 @@ const DEFAULT_CRITERIA: Required<QualityCriteria> = {
  * Assesses whether a candidate commit meets TypeBench dataset quality standards.
  */
 export function evaluateQuality(
-  candidate: ScoredCandidate,
+  candidate: CandidateCommit,
   validationReport?: ValidationReport,
   criteria: QualityCriteria = {}
 ): QualityEvaluation {

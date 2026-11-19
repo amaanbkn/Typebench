@@ -7,9 +7,10 @@ import { AbstractCodingAgent, AgentContext, AgentResult } from '../base-agent.js
 
 export class NemotronAgent extends AbstractCodingAgent {
   readonly name = 'nemotron';
+  readonly agentType = 'stub' as const;
 
   private apiKey: string | undefined;
-  private model: string;
+  readonly model: string;
 
   constructor(model = 'nvidia/nemotron-4-340b-instruct') {
     super();

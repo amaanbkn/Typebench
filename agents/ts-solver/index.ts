@@ -10,6 +10,7 @@ import { AbstractCodingAgent, AgentContext, AgentResult } from '../base-agent.js
 
 export class TypeScriptCodingAgent extends AbstractCodingAgent {
   readonly name = 'ts-solver';
+  readonly agentType = 'heuristic' as const;
 
   override async initialize(): Promise<void> {
     // Check optional LLM environment variables if available

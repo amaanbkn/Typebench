@@ -89,6 +89,7 @@ npm run typebench -- validate-agent --release 0.2.0 --agent ts-solver --trials 3
 ```
 
 Runs, evaluations, scores, protocol reports, and reliability summaries are written below [`results/`](./results/).
+These outputs are generated artifacts and may appear as untracked files; review `git status` before committing. The test suite also writes fixture reports under `results/`.
 
 ## Evaluate and report
 
@@ -102,7 +103,21 @@ The leaderboard only compares complete runs from the selected release and omits 
 
 ## Agent adapters
 
-Adapters are registered in [`agents/agent-runner.ts`](./agents/agent-runner.ts) and implement [`CodingAgent`](./agents/base-agent.ts). The `mock` adapter is for harness testing; `ts-solver` is a heuristic adapter; `nemotron` currently does not perform a model API call. Do not interpret those adapters as external foundation-model evaluations unless a real inference-backed adapter is configured and its calls are confirmed.
+Adapters are registered in [`agents/agent-runner.ts`](./agents/agent-runner.ts) and implement [`CodingAgent`](./agents/base-agent.ts). `mock` is for harness testing, `ts-solver` is heuristic, and `nemotron` is currently a stub that makes no API call. The `openai` adapter uses the OpenAI Responses API with client-side workspace tools. Configure it as follows:
+
+```bash
+export OPENAI_API_KEY="<your API key>"
+export TYPEBENCH_OPENAI_MODEL="<model available to your account>"
+npm run typebench -- run --release 0.2.0 --agent openai --limit 1
+```
+
+Optional settings and the adapter's tool/resource limits are documented in [`agents/README.md`](./agents/README.md). Adapter type, provider, and model are included in saved agent and benchmark run records. A live model request uses your configured provider account; the local adapter tests use a mock Responses endpoint and do not require credentials.
+
+### API integrations
+
+The only implemented inference-provider integration is the `openai` adapter, which calls the OpenAI Responses API and supports endpoints compatible with its Responses and function-tool format through `TYPEBENCH_OPENAI_BASE_URL`. It is not a generic adapter for Chat Completions, Anthropic Messages, or Google Gemini APIs. No Anthropic or Gemini API integration is currently included.
+
+A live request requires your own `OPENAI_API_KEY` and a model available to your account, may incur provider charges, and sends the task prompt and repository context to that endpoint. The adapter's workspace tools are not an operating-system sandbox; use a dedicated environment and trusted repositories.
 
 ## License
 

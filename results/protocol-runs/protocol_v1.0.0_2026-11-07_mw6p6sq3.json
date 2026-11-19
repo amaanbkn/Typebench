@@ -1,0 +1,42 @@
+{
+  "protocolRunId": "protocol_v1.0.0_2026-11-07_mw6p6sq3",
+  "protocolVersion": "1.0.0",
+  "releaseVersion": "0.0.1-real",
+  "datasetFingerprint": "sha256:540fba7dad1ea9dc1bdc5172bf98f4c65eea4f20bf902f327eb082807e0664fa",
+  "timestamp": "2026-11-07T17:49:10.223Z",
+  "config": {
+    "protocolVersion": "1.0.0",
+    "releaseVersion": "0.0.1-real",
+    "releaseCheckpointPath": "/tmp/typebench-real-agent-test-mw6p6sl5/releases/v0.0.1-real.json",
+    "timeoutSecPerTask": 300,
+    "evalTimeoutSec": 300,
+    "trialsPerTask": 2,
+    "enforceAntiContamination": true,
+    "scoringWeights": {
+      "benchmark": 0.7,
+      "typecheck": 0.15,
+      "regression": 0.15
+    }
+  },
+  "evaluatedAgents": [
+    "ts-solver"
+  ],
+  "totalTasks": 1,
+  "trialsPerAgent": 2,
+  "agentSummaries": {
+    "ts-solver": {
+      "agentName": "ts-solver",
+      "passAt1": 100,
+      "meanScore": 100,
+      "scoreStdDev": 0,
+      "confidenceInterval95": [
+        100,
+        100
+      ],
+      "consistencyRate": 100,
+      "flakyTasksCount": 0,
+      "totalDurationMs": 739,
+      "reliabilityReportId": "reliability_v0.0.1-real_ts-solver_2x_2026-11-07_mw6p6tan"
+    }
+  }
+}

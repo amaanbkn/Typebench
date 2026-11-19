@@ -1,37 +1,44 @@
-# Adding Pluggable Agent Adapters
+# Agent Adapters
 
-Typebench supports pluggable agents by implementing the `BaseAgent` interface.
+Typebench currently registers adapters in [`agent-runner.ts`](agent-runner.ts). The built-in names are `mock`, `nemotron`, `ts-solver`, and `openai`. Each run records its adapter type; the first three are marked test-only, stub, and heuristic, respectively. See the root README for their limitations.
 
----
+## Agent interface
 
-## Agent Interface
-
-All agents must implement `BaseAgent` from [`base-agent.ts`](base-agent.ts):
+Implement `CodingAgent` from [`base-agent.ts`](base-agent.ts), or extend `AbstractCodingAgent`:
 
 ```typescript
-export interface BaseAgent {
+export interface CodingAgent {
   readonly name: string;
   initialize?(): Promise<void>;
-  solveTask(context: AgentContext): Promise<AgentResponse>;
+  run(context: AgentContext): Promise<Omit<AgentResult,
+    'runId' | 'taskId' | 'changedFiles' | 'patch' | 'timestamp'>>;
   cleanup?(): Promise<void>;
 }
 ```
 
----
+`AgentContext` provides the task prompt, repository and base commit, isolated workspace path, timeout, and environment information. The runner records the resulting patch and execution output.
 
-## Steps to Add a New Agent
+## Add an adapter
 
-1. Create a directory under `agents/<agent-name>/` (e.g. `agents/claude/index.ts`).
-2. Implement the `BaseAgent` interface or extend `AbstractBaseAgent`.
-3. Read task instructions and workspace context from `AgentContext`.
-4. Implement your agent loop (model inference, tool execution, file editing).
-5. Export your agent instance as the default export.
-6. Register the agent name in the harness CLI or adapter registry.
+1. Create a directory under `agents/<agent-name>/`.
+2. Implement `CodingAgent` or extend `AbstractCodingAgent`.
+3. Export the adapter as the directory's default export.
+4. Import it and add it to `AGENT_REGISTRY` in `agent-runner.ts`.
 
----
+## Run an adapter
 
-## Running with Your Agent
+The `run` command executes tasks from a frozen dataset release; it does not accept a task ID. Use `--limit 1` to run only the first task in the release:
 
 ```bash
-npm run typebench -- run task_001 --agent <agent-name>
+npm run typebench -- run --release 0.2.0 --agent <registered-agent-name> --limit 1
 ```
+
+Use `npm run typebench -- --help` and `npm run typebench -- run --help` to inspect commands and options.
+
+## OpenAI Responses adapter
+
+The `openai` adapter calls the OpenAI Responses API and runs a client-side function-tool loop. It has file listing, file reading, file writing, and bounded command tools. Paths are restricted to the checked-out task workspace; symlinks and credential-like files are blocked. Commands run without a shell, are limited to package managers, Node.js, or read-only Git status/diff, have a timeout, and do not inherit environment variables whose names indicate secrets.
+
+Configure `OPENAI_API_KEY` and `TYPEBENCH_OPENAI_MODEL` before running. Optional settings are `TYPEBENCH_OPENAI_BASE_URL` (default `https://api.openai.com/v1`), `TYPEBENCH_OPENAI_MAX_RETRIES` (default `2`), `TYPEBENCH_OPENAI_MAX_TOOL_CALLS` (default `80`), and `TYPEBENCH_OPENAI_MAX_COMMAND_SECONDS` (default `60`). Retries are bounded and apply to transient request failures. Responses are sent with `store: false`; logs and run artifacts contain adapter/model metadata, token counts, and sanitized status text, not the prompt or model's full response.
+
+The tool runner is a workspace-scoped application contract, not an operating-system sandbox. Package manager scripts and Node programs execute with the current user's filesystem and network permissions. Use a dedicated environment for task execution and do not run the adapter against repositories or workspaces you do not trust.

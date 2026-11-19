@@ -1,0 +1,20 @@
+{
+  "runId": "fixture_pass_mw6ogf8x",
+  "taskId": "_fixture_calc",
+  "agentName": "correct-agent",
+  "status": "solved",
+  "benchmarkTests": {
+    "command": "node test.cjs",
+    "exitCode": 0,
+    "passed": true,
+    "durationMs": 26,
+    "status": "passed",
+    "stdoutSnippet": "Test Passed: 2 + 3 = 5",
+    "stderrSnippet": ""
+  },
+  "changedFiles": [
+    "calc.cjs"
+  ],
+  "durationMs": 262,
+  "timestamp": "2026-11-07T17:28:39.223Z"
+}

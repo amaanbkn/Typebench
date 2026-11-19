@@ -55,11 +55,13 @@ async function main() {
 
   // Test 3: 95% Confidence Interval
   console.log('Test 3: Testing 95% Confidence Interval...');
-  // Mean = 80, StdDev = 20, N = 4 -> SE = 10 -> Margin = 19.6 -> [60.4, 99.6]
+  // Mean = 80, StdDev = 20, N = 4 -> t(3) = 3.182 and SE = 10.
   const ci = computeConfidenceInterval95(80, 20, 4);
-  assertClose(ci[0], 60.4, 0.1, 'CI lower bound');
-  assertClose(ci[1], 99.6, 0.1, 'CI upper bound');
-  console.log('  ✅ Confidence Interval calculation verified.\n');
+  if (ci === null) throw new Error('A confidence interval needs at least two observations');
+  assertClose(ci[0], 48.18, 0.1, 'Student-t CI lower bound');
+  assert(ci[1] === 100, 'CI upper bound should be clipped to the score maximum');
+  assert(computeConfidenceInterval95(80, 20, 1) === null, 'A single observation cannot estimate a confidence interval');
+  console.log('  ✅ Small-sample Student-t confidence interval verified.\n');
 
   // Test 4: Reliability Report Aggregation & Flakiness Detection
   console.log('Test 4: Testing Multi-Run Report Aggregation & Flakiness Detection...');
@@ -162,12 +164,12 @@ async function main() {
     agentName: 'test-agent',
     timestamp: new Date().toISOString(),
     totalTasks: 2,
-    evaluatedTasks: 2,
+    evaluatedTasks: 1,
     solvedTasks: 1,
-    failedTasks: 1,
-    infrastructureFailures: 0,
-    passRate: 50,
-    meanScore: 50,
+    failedTasks: 0,
+    infrastructureFailures: 1,
+    passRate: 100,
+    meanScore: 100,
     totalDurationMs: 1000,
     tasks: [
       {
@@ -191,10 +193,10 @@ async function main() {
         category: 'bug_fix',
         difficulty: 'medium',
         baseCommit: 'c2',
-        status: 'failed',
-        score: 0,
+        status: 'infrastructure_failure',
+        score: null,
         maxScore: 100,
-        isAvailable: true,
+        isAvailable: false,
         durationMs: 500,
         patchLines: 5,
       },
@@ -209,9 +211,53 @@ async function main() {
   assert(agg.flakyTaskIds.includes('task-flaky'), 'task-flaky should be identified as flaky');
   assert(agg.tasks['task-stable-pass'].isConsistent === true, 'task-stable-pass should be consistent');
   assert(agg.tasks['task-flaky'].isFlaky === true, 'task-flaky should be marked isFlaky');
+  assert(agg.tasks['task-flaky'].evaluatedTrials === 2, 'Infrastructure failures must not count as evaluated trials');
+  assert(agg.tasks['task-flaky'].infrastructureFailures === 1, 'Infrastructure failures should be tracked separately');
+  assert(agg.tasks['task-flaky'].passRate === 50, 'Pass rate should use evaluated trials only');
+  assert(agg.evaluatedTasks === 2 && agg.evaluatedTrials === 5, 'Evaluated task and trial counts should exclude infrastructure failures');
+  assert(agg.infrastructureFailures === 1, 'Aggregate should count infrastructure failures explicitly');
   assert(agg.consistencyRate === 50, 'Consistency rate should be 50%');
 
   console.log('  ✅ Aggregation and flakiness detection verified.\n');
+
+  console.log('Test 5: Infrastructure-only trials are reported as unevaluable...');
+  const infraOnlyReport: BenchmarkRunReport = {
+    ...mockReport3,
+    benchmarkRunId: 'run-infra-only',
+    evaluatedTasks: 0,
+    solvedTasks: 0,
+    failedTasks: 0,
+    infrastructureFailures: 2,
+    passRate: 0,
+    meanScore: 0,
+    tasks: mockReport3.tasks.map((task) => ({
+      ...task,
+      status: 'infrastructure_failure',
+      score: null,
+      isAvailable: false,
+    })),
+  };
+  const infraOnly = aggregateReliabilityReports([infraOnlyReport]);
+  assert(infraOnly.evaluatedTasks === 0, 'No tasks should be evaluable in an infrastructure-only run');
+  assert(infraOnly.passAt1 === null, 'Pass@1 should be unavailable without evaluated tasks');
+  assert(infraOnly.meanScore === null, 'Mean score should be unavailable without evaluated tasks');
+  assert(infraOnly.confidenceInterval95 === null, 'Confidence interval should be unavailable without evaluated tasks');
+  assert(infraOnly.infrastructureFailures === 2, 'All unavailable task results should be counted as infrastructure failures');
+
+  console.log('  ✅ Infrastructure-only reports do not become zero-score model results.\n');
+
+  console.log('Test 6: Mixed releases cannot be aggregated...');
+  let rejectedMixedRelease = false;
+  try {
+    aggregateReliabilityReports([
+      mockReport1,
+      { ...mockReport2, datasetFingerprint: 'sha256:other-release' },
+    ]);
+  } catch {
+    rejectedMixedRelease = true;
+  }
+  assert(rejectedMixedRelease, 'Reports with different release fingerprints must be rejected');
+  console.log('  ✅ Mixed-release aggregation rejected.\n');
 
   console.log('========================================');
   console.log('🎉 All Statistical Reliability Tests Passed!');

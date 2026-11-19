@@ -1,0 +1,20 @@
+{
+  "runId": "fixture-real-calc-task_ts-solver_mw6ozqvn",
+  "taskId": "fixture-real-calc-task",
+  "agentName": "ts-solver",
+  "status": "solved",
+  "benchmarkTests": {
+    "command": "node test.cjs",
+    "exitCode": 0,
+    "passed": true,
+    "durationMs": 35,
+    "status": "passed",
+    "stdoutSnippet": "Arithmetic verification passed.",
+    "stderrSnippet": ""
+  },
+  "changedFiles": [
+    "calc.cjs"
+  ],
+  "durationMs": 276,
+  "timestamp": "2026-11-07T17:43:40.849Z"
+}

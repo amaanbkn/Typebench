@@ -9,6 +9,7 @@ import { AbstractCodingAgent, AgentContext, AgentResult } from '../base-agent.js
 
 export class MockAgent extends AbstractCodingAgent {
   readonly name = 'mock';
+  readonly agentType = 'test-only' as const;
 
   async run(
     context: AgentContext

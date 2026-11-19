@@ -83,6 +83,9 @@ Options:
   console.log(`Run ID        : ${result.runId}`);
   console.log(`Task ID       : ${result.taskId}`);
   console.log(`Agent         : ${result.agentName}`);
+  if (result.agentType) console.log(`Agent Type    : ${result.agentType}`);
+  if (result.provider) console.log(`Provider      : ${result.provider}`);
+  if (result.model) console.log(`Model         : ${result.model}`);
   console.log(`Status        : ${result.status}`);
   console.log(`Duration      : ${(result.durationMs / 1000).toFixed(2)}s`);
   console.log(`Changed Files : ${result.changedFiles.length}`);

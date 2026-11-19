@@ -9,6 +9,9 @@ import * as path from 'node:path';
 interface BenchmarkRunRecord {
   releaseVersion: string;
   agentName: string;
+  agentType?: 'model-backed' | 'heuristic' | 'test-only' | 'stub';
+  provider?: string;
+  model?: string;
   totalTasks: number;
   solvedTasks: number;
   totalDurationMs: number;
@@ -16,7 +19,9 @@ interface BenchmarkRunRecord {
 
 interface AgentStats {
   agentName: string;
-  agentType: 'model-backed' | 'heuristic';
+  agentType: 'model-backed' | 'heuristic' | 'test-only' | 'stub' | 'unknown';
+  provider?: string;
+  model?: string;
   totalTasks: number;
   passedTasks: number;
   passRate: number;
@@ -52,8 +57,7 @@ export function generateLeaderboard(releaseVersion = '0.2.0'): AgentStats[] {
         if (
           report.releaseVersion === release.version &&
           report.totalTasks === release.totalTasks &&
-          report.agentName !== 'mock' &&
-          report.agentName !== 'nemotron' &&
+          !['test-only', 'stub'].includes(report.agentType || (report.agentName === 'mock' ? 'test-only' : report.agentName === 'nemotron' ? 'stub' : 'unknown')) &&
           typeof report.agentName === 'string' &&
           Number.isFinite(report.totalTasks) &&
           Number.isFinite(report.solvedTasks) &&
@@ -73,9 +77,10 @@ export function generateLeaderboard(releaseVersion = '0.2.0'): AgentStats[] {
   );
 
   if (reports.length > 0) {
-    const agentMap = new Map<string, { total: number; passed: number; totalDuration: number }>();
+    const agentMap = new Map<string, { total: number; passed: number; totalDuration: number; agentType: AgentStats['agentType']; provider?: string; model?: string }>();
     for (const report of reports) {
-      const current = agentMap.get(report.agentName) || { total: 0, passed: 0, totalDuration: 0 };
+      const inferredType = report.agentType || (report.agentName === 'ts-solver' ? 'heuristic' : 'unknown');
+      const current = agentMap.get(report.agentName) || { total: 0, passed: 0, totalDuration: 0, agentType: inferredType, provider: report.provider, model: report.model };
       current.total += report.totalTasks;
       current.passed += report.solvedTasks;
       current.totalDuration += report.totalDurationMs;
@@ -84,7 +89,9 @@ export function generateLeaderboard(releaseVersion = '0.2.0'): AgentStats[] {
 
     const stats: AgentStats[] = Array.from(agentMap.entries()).map(([agentName, data]) => ({
       agentName,
-      agentType: agentName === 'ts-solver' ? 'heuristic' : 'model-backed',
+      agentType: data.agentType,
+      provider: data.provider,
+      model: data.model,
       totalTasks: data.total,
       passedTasks: data.passed,
       passRate: data.total > 0 ? (data.passed / data.total) * 100 : 0,

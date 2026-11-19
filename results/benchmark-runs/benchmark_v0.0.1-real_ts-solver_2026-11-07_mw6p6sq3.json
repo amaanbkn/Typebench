@@ -1,0 +1,32 @@
+{
+  "benchmarkRunId": "benchmark_v0.0.1-real_ts-solver_2026-11-07_mw6p6sq3",
+  "releaseVersion": "0.0.1-real",
+  "datasetFingerprint": "sha256:540fba7dad1ea9dc1bdc5172bf98f4c65eea4f20bf902f327eb082807e0664fa",
+  "agentName": "ts-solver",
+  "agentType": "heuristic",
+  "timestamp": "2026-11-07T17:49:09.870Z",
+  "totalTasks": 1,
+  "evaluatedTasks": 1,
+  "solvedTasks": 1,
+  "failedTasks": 0,
+  "infrastructureFailures": 0,
+  "passRate": 100,
+  "meanScore": 100,
+  "totalDurationMs": 387,
+  "tasks": [
+    {
+      "taskId": "fixture-real-calc-task",
+      "runId": "fixture-real-calc-task_ts-solver_mw6p6sq4",
+      "repository": "calc",
+      "category": "bug_fix",
+      "difficulty": "easy",
+      "baseCommit": "7183a73603372c25ef8daea8f0d4aef5a6a91c09",
+      "status": "solved",
+      "score": 100,
+      "maxScore": 100,
+      "isAvailable": true,
+      "durationMs": 385,
+      "patchLines": 8
+    }
+  ]
+}

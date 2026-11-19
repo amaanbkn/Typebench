@@ -12,15 +12,17 @@ export interface TaskStabilityStats {
   taskId: string;
   repository: string;
   trialsCount: number;
+  evaluatedTrials: number;
+  infrastructureFailures: number;
   solvedTrials: number;
   failedTrials: number;
-  passRate: number; // percentage (0 - 100)
-  passAt1: number; // probability (0 - 1)
-  isConsistent: boolean; // all passed or all failed
+  passRate: number | null; // percentage (0 - 100)
+  passAt1: number | null; // probability (0 - 1)
+  isConsistent: boolean; // all evaluable trials passed or all failed
   isFlaky: boolean; // mixed outcomes across trials
   scores: number[];
-  meanScore: number;
-  scoreStdDev: number;
+  meanScore: number | null;
+  scoreStdDev: number | null;
 }
 
 export interface AgentReliabilityReport {
@@ -30,11 +32,14 @@ export interface AgentReliabilityReport {
   agentName: string;
   trialsCount: number;
   totalTasks: number;
-  passAt1: number; // percentage (0 - 100)
-  meanScore: number; // average score (0 - 100)
-  scoreStdDev: number;
-  confidenceInterval95: [number, number];
-  consistencyRate: number; // percentage of tasks with deterministic outcomes (0 - 100)
+  evaluatedTasks: number;
+  evaluatedTrials: number;
+  infrastructureFailures: number;
+  passAt1: number | null; // percentage (0 - 100)
+  meanScore: number | null; // average score (0 - 100)
+  scoreStdDev: number | null;
+  confidenceInterval95: [number, number] | null;
+  consistencyRate: number | null; // percentage of evaluable tasks with deterministic outcomes
   flakyTasksCount: number;
   flakyTaskIds: string[];
   totalDurationMs: number;
@@ -101,12 +106,55 @@ export function computeConfidenceInterval95(
   mean: number,
   stdDev: number,
   n: number
-): [number, number] {
-  if (n <= 1 || stdDev === 0) {
+): [number, number] | null {
+  if (n <= 1) {
+    return null;
+  }
+  if (stdDev === 0) {
     return [mean, mean];
   }
+
+  const criticalValues = [
+    0,
+    12.706,
+    4.303,
+    3.182,
+    2.776,
+    2.571,
+    2.447,
+    2.365,
+    2.306,
+    2.262,
+    2.228,
+    2.201,
+    2.179,
+    2.160,
+    2.145,
+    2.131,
+    2.120,
+    2.110,
+    2.101,
+    2.093,
+    2.086,
+    2.080,
+    2.074,
+    2.069,
+    2.064,
+    2.060,
+    2.056,
+    2.052,
+    2.048,
+    2.045,
+    2.042,
+  ];
+  const degreesOfFreedom = n - 1;
+  const criticalValue =
+    criticalValues[degreesOfFreedom] ??
+    1.959963984540054 +
+      2.372808 * (1 / degreesOfFreedom) +
+      2.0 * (1 / degreesOfFreedom ** 2);
   const standardError = stdDev / Math.sqrt(n);
-  const margin = 1.96 * standardError;
+  const margin = criticalValue * standardError;
 
   const lower = Math.max(0, parseFloat((mean - margin).toFixed(2)));
   const upper = Math.min(100, parseFloat((mean + margin).toFixed(2)));
@@ -129,14 +177,41 @@ export function aggregateReliabilityReports(
   const releaseVersion = first.releaseVersion;
   const datasetFingerprint = first.datasetFingerprint;
   const trialsCount = runReports.length;
+  const expectedTaskIds = first.tasks.map((task) => task.taskId).sort();
+  if (new Set(expectedTaskIds).size !== expectedTaskIds.length) {
+    throw new Error(`Run ${first.benchmarkRunId} contains duplicate task results`);
+  }
+  const seenRunIds = new Set<string>();
+  for (const report of runReports) {
+    if (seenRunIds.has(report.benchmarkRunId)) {
+      throw new Error(`Duplicate benchmark run ID: ${report.benchmarkRunId}`);
+    }
+    seenRunIds.add(report.benchmarkRunId);
+    if (
+      report.agentName !== agentName ||
+      report.releaseVersion !== releaseVersion ||
+      report.datasetFingerprint !== datasetFingerprint
+    ) {
+      throw new Error('Cannot aggregate benchmark runs from different agents or releases');
+    }
+    const taskIds = report.tasks.map((task) => task.taskId).sort();
+    if (
+      taskIds.length !== expectedTaskIds.length ||
+      taskIds.some((taskId, index) => taskId !== expectedTaskIds[index])
+    ) {
+      throw new Error(`Run ${report.benchmarkRunId} has a different task set`);
+    }
+  }
 
   const taskStatsMap: Record<string, TaskStabilityStats> = {};
   const runReportIds = runReports.map((r) => r.benchmarkRunId);
-  const allMeanScores: number[] = [];
+  const evaluatedRunScores: number[] = [];
+  let infrastructureFailures = 0;
+  let evaluatedTrials = 0;
 
   // Group by task ID across all runs
   for (const report of runReports) {
-    allMeanScores.push(report.meanScore);
+    if (report.evaluatedTasks > 0) evaluatedRunScores.push(report.meanScore);
 
     for (const taskResult of report.tasks) {
       if (!taskStatsMap[taskResult.taskId]) {
@@ -144,20 +219,29 @@ export function aggregateReliabilityReports(
           taskId: taskResult.taskId,
           repository: taskResult.repository,
           trialsCount: 0,
+          evaluatedTrials: 0,
+          infrastructureFailures: 0,
           solvedTrials: 0,
           failedTrials: 0,
-          passRate: 0,
-          passAt1: 0,
+          passRate: null,
+          passAt1: null,
           isConsistent: true,
           isFlaky: false,
           scores: [],
-          meanScore: 0,
-          scoreStdDev: 0,
+          meanScore: null,
+          scoreStdDev: null,
         };
       }
 
       const tStats = taskStatsMap[taskResult.taskId];
       tStats.trialsCount++;
+      if (!taskResult.isAvailable) {
+        tStats.infrastructureFailures++;
+        infrastructureFailures++;
+        continue;
+      }
+      tStats.evaluatedTrials++;
+      evaluatedTrials++;
       if (taskResult.status === 'solved') {
         tStats.solvedTrials++;
       } else {
@@ -170,54 +254,65 @@ export function aggregateReliabilityReports(
   }
 
   const taskEntries = Object.values(taskStatsMap);
-  let totalTasks = taskEntries.length;
+  const totalTasks = taskEntries.length;
   let consistentCount = 0;
   const flakyTaskIds: string[] = [];
 
   for (const t of taskEntries) {
     t.passRate =
-      t.trialsCount > 0
-        ? parseFloat(((t.solvedTrials / t.trialsCount) * 100).toFixed(1))
-        : 0;
-    t.passAt1 = computePassAtK(t.trialsCount, t.solvedTrials, 1);
+      t.evaluatedTrials > 0
+        ? parseFloat(((t.solvedTrials / t.evaluatedTrials) * 100).toFixed(1))
+        : null;
+    t.passAt1 =
+      t.evaluatedTrials > 0
+        ? computePassAtK(t.evaluatedTrials, t.solvedTrials, 1)
+        : null;
 
     t.isConsistent =
-      t.solvedTrials === t.trialsCount || t.failedTrials === t.trialsCount;
-    t.isFlaky = !t.isConsistent;
+      t.evaluatedTrials > 0 &&
+      (t.solvedTrials === t.evaluatedTrials ||
+        t.failedTrials === t.evaluatedTrials);
+    t.isFlaky = t.solvedTrials > 0 && t.failedTrials > 0;
 
-    if (t.isConsistent) {
+    if (t.evaluatedTrials > 0 && t.isConsistent) {
       consistentCount++;
-    } else {
+    } else if (t.isFlaky) {
       flakyTaskIds.push(t.taskId);
     }
 
     const { mean, stdDev } = computeMeanAndStdDev(t.scores);
-    t.meanScore = mean;
-    t.scoreStdDev = stdDev;
+    if (t.scores.length > 0) {
+      t.meanScore = mean;
+      t.scoreStdDev = stdDev;
+    }
   }
 
+  const evaluatedTasks = taskEntries.filter((task) => task.evaluatedTrials > 0).length;
   const consistencyRate =
-    totalTasks > 0
-      ? parseFloat(((consistentCount / totalTasks) * 100).toFixed(1))
-      : 100;
+    evaluatedTasks > 0
+      ? parseFloat(((consistentCount / evaluatedTasks) * 100).toFixed(1))
+      : null;
 
   const { mean: overallMeanScore, stdDev: overallStdDev } =
-    computeMeanAndStdDev(allMeanScores);
-  const confidenceInterval95 = computeConfidenceInterval95(
-    overallMeanScore,
-    overallStdDev,
-    trialsCount
-  );
+    computeMeanAndStdDev(evaluatedRunScores);
+  const confidenceInterval95 = evaluatedRunScores.length > 0
+    ? computeConfidenceInterval95(
+        overallMeanScore,
+        overallStdDev,
+        evaluatedRunScores.length,
+      )
+    : null;
 
-  const avgPassAt1 =
-    totalTasks > 0
-      ? parseFloat(
-          (
-            (taskEntries.reduce((sum, t) => sum + t.passAt1, 0) / totalTasks) *
-            100
-          ).toFixed(1)
-        )
-      : 0;
+  const passAt1Tasks = taskEntries.filter((task) => task.passAt1 !== null);
+  const avgPassAt1 = passAt1Tasks.length > 0
+    ? parseFloat(
+        (
+          (passAt1Tasks.reduce((sum, task) => sum + (task.passAt1 ?? 0), 0) /
+            passAt1Tasks.length) *
+          100
+        ).toFixed(1),
+      )
+    : null;
 
   const totalDurationMs = runReports.reduce(
     (sum, r) => sum + r.totalDurationMs,
@@ -234,9 +329,12 @@ export function aggregateReliabilityReports(
     agentName,
     trialsCount,
     totalTasks,
+    evaluatedTasks,
+    evaluatedTrials,
+    infrastructureFailures,
     passAt1: avgPassAt1,
-    meanScore: overallMeanScore,
-    scoreStdDev: overallStdDev,
+    meanScore: evaluatedRunScores.length > 0 ? overallMeanScore : null,
+    scoreStdDev: evaluatedRunScores.length > 0 ? overallStdDev : null,
     confidenceInterval95,
     consistencyRate,
     flakyTasksCount: flakyTaskIds.length,
@@ -326,7 +424,9 @@ export function formatReliabilityReportSummary(
   lines.push(`Release Version     : v${report.releaseVersion}`);
   lines.push(`Dataset Fingerprint : ${report.datasetFingerprint}`);
   lines.push(`Trials Executed     : ${report.trialsCount} independent runs`);
-  lines.push(`Total Tasks         : ${report.totalTasks}`);
+  lines.push(`Evaluated Tasks     : ${report.evaluatedTasks}/${report.totalTasks}`);
+  lines.push(`Evaluated Trials    : ${report.evaluatedTrials}`);
+  lines.push(`Infrastructure Fails: ${report.infrastructureFailures}`);
   lines.push(`Total Duration      : ${(report.totalDurationMs / 1000).toFixed(1)}s\n`);
 
   lines.push(
@@ -336,19 +436,19 @@ export function formatReliabilityReportSummary(
     `| -------------------------- | ----------------- | ----------------------------------------------- |`
   );
   lines.push(
-    `| Pass@1 (Resolved@1)        | ${`${report.passAt1.toFixed(1)}%`.padEnd(17, ' ')} | Probability of solving task on 1st attempt      |`
+    `| Pass@1 (Resolved@1)        | ${`${report.passAt1 === null ? 'N/A' : `${report.passAt1.toFixed(1)}%`}`.padEnd(17, ' ')} | Probability of solving task on 1st attempt      |`
   );
   lines.push(
-    `| Mean Benchmark Score       | ${`${report.meanScore.toFixed(1)} / 100`.padEnd(17, ' ')} | Average numerical score across all trials       |`
+    `| Mean Benchmark Score       | ${`${report.meanScore === null ? 'N/A' : `${report.meanScore.toFixed(1)} / 100`}`.padEnd(17, ' ')} | Average numerical score across evaluated trials |`
   );
   lines.push(
-    `| Score Standard Deviation   | ${`±${report.scoreStdDev.toFixed(2)} pts`.padEnd(17, ' ')} | Score dispersion across repeated trials (σ)      |`
+    `| Score Standard Deviation   | ${`${report.scoreStdDev === null ? 'N/A' : `±${report.scoreStdDev.toFixed(2)} pts`}`.padEnd(17, ' ')} | Score dispersion across repeated trials (σ)      |`
   );
   lines.push(
-    `| 95% Confidence Interval    | ${`[${report.confidenceInterval95[0]}, ${report.confidenceInterval95[1]}]`.padEnd(17, ' ')} | True expected mean score range (95% confidence) |`
+    `| 95% Confidence Interval    | ${`${report.confidenceInterval95 === null ? 'N/A' : `[${report.confidenceInterval95[0]}, ${report.confidenceInterval95[1]}]`}`.padEnd(17, ' ')} | Estimated mean score interval                   |`
   );
   lines.push(
-    `| Task Consistency Rate      | ${`${report.consistencyRate.toFixed(1)}%`.padEnd(17, ' ')} | Tasks with identical outcome across all runs    |`
+    `| Task Consistency Rate      | ${`${report.consistencyRate === null ? 'N/A' : `${report.consistencyRate.toFixed(1)}%`}`.padEnd(17, ' ')} | Evaluable tasks with identical outcomes          |`
   );
   lines.push(
     `| Flaky Tasks Count          | ${`${report.flakyTasksCount}`.padEnd(17, ' ')} | Tasks exhibiting non-deterministic outcomes     |`
@@ -363,13 +463,15 @@ export function formatReliabilityReportSummary(
   );
 
   Object.values(report.tasks).forEach((t, i) => {
-    const statusIcon = t.isConsistent
-      ? t.solvedTrials === t.trialsCount
+    const statusIcon = t.evaluatedTrials === 0
+      ? '⚠️  NO DATA'
+      : t.isConsistent
+      ? t.solvedTrials === t.evaluatedTrials
         ? '🌟 100% PASS'
         : '❌ 0% PASS'
       : '⚠️  FLAKY';
     lines.push(
-      `  ${String(i + 1).padStart(2, ' ')}. [${t.taskId.padEnd(14, ' ')}] (${t.repository.padEnd(6, ' ')}) : ${statusIcon.padEnd(16, ' ')} | Solved: ${t.solvedTrials}/${t.trialsCount} | Mean Score: ${t.meanScore.toFixed(1)} (σ: ${t.scoreStdDev.toFixed(1)})`
+      `  ${String(i + 1).padStart(2, ' ')}. [${t.taskId.padEnd(14, ' ')}] (${t.repository.padEnd(6, ' ')}) : ${statusIcon.padEnd(16, ' ')} | Solved: ${t.solvedTrials}/${t.evaluatedTrials} evaluated, ${t.infrastructureFailures} infrastructure failure(s) | Mean Score: ${t.meanScore === null ? 'N/A' : `${t.meanScore.toFixed(1)} (σ: ${t.scoreStdDev!.toFixed(1)})`}`
     );
   });
 

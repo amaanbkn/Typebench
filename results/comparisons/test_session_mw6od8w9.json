@@ -1,0 +1,58 @@
+{
+  "sessionId": "test_session_mw6od8w9",
+  "timestamp": "2026-11-07T17:26:11.213Z",
+  "taskIds": [
+    "_fixture_multiagent"
+  ],
+  "agentNames": [
+    "test-perfect-agent",
+    "test-noop-agent"
+  ],
+  "agents": {
+    "test-perfect-agent": {
+      "agentName": "test-perfect-agent",
+      "totalTasks": 1,
+      "evaluatedTasks": 1,
+      "solvedTasks": 1,
+      "failedTasks": 0,
+      "infrastructureFailures": 0,
+      "passRate": 100,
+      "meanScore": 100,
+      "totalDurationMs": 326,
+      "tasks": {
+        "_fixture_multiagent": {
+          "taskId": "_fixture_multiagent",
+          "runId": "_fixture_multiagent_test-perfect-agent_mw6od8wa",
+          "status": "solved",
+          "score": 100,
+          "maxScore": 100,
+          "isAvailable": true,
+          "durationMs": 326
+        }
+      }
+    },
+    "test-noop-agent": {
+      "agentName": "test-noop-agent",
+      "totalTasks": 1,
+      "evaluatedTasks": 1,
+      "solvedTasks": 0,
+      "failedTasks": 1,
+      "infrastructureFailures": 0,
+      "passRate": 0,
+      "meanScore": 0,
+      "totalDurationMs": 123,
+      "tasks": {
+        "_fixture_multiagent": {
+          "taskId": "_fixture_multiagent",
+          "runId": "_fixture_multiagent_test-noop-agent_mw6od95d",
+          "status": "no_changes",
+          "score": 0,
+          "maxScore": 100,
+          "isAvailable": true,
+          "durationMs": 123
+        }
+      }
+    }
+  },
+  "durationMs": 452
+}

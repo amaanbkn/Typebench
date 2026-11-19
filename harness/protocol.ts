@@ -29,11 +29,14 @@ export interface BenchmarkProtocolConfig {
 
 export interface AgentProtocolSummary {
   agentName: string;
-  passAt1: number; // percentage (0 - 100)
-  meanScore: number; // (0 - 100)
-  scoreStdDev: number;
-  confidenceInterval95: [number, number];
-  consistencyRate: number; // percentage (0 - 100)
+  evaluatedTasks: number;
+  evaluatedTrials: number;
+  infrastructureFailures: number;
+  passAt1: number | null; // percentage (0 - 100)
+  meanScore: number | null; // (0 - 100)
+  scoreStdDev: number | null;
+  confidenceInterval95: [number, number] | null;
+  consistencyRate: number | null; // percentage (0 - 100)
   flakyTasksCount: number;
   totalDurationMs: number;
   reliabilityReportId: string;
@@ -245,6 +248,9 @@ export async function executeBenchmarkProtocol(
 
     agentSummaries[agentName] = {
       agentName,
+      evaluatedTasks: reliabilityReport.evaluatedTasks,
+      evaluatedTrials: reliabilityReport.evaluatedTrials,
+      infrastructureFailures: reliabilityReport.infrastructureFailures,
       passAt1: reliabilityReport.passAt1,
       meanScore: reliabilityReport.meanScore,
       scoreStdDev: reliabilityReport.scoreStdDev,
@@ -314,15 +320,18 @@ export function formatProtocolReportSummary(report: ProtocolRunReport): string {
   for (const agentName of report.evaluatedAgents) {
     const s = report.agentSummaries[agentName];
     if (s) {
-      const passStr = `${s.passAt1.toFixed(1)}%`.padEnd(10, ' ');
-      const meanStr = `${s.meanScore.toFixed(1)}/100`.padEnd(18, ' ');
-      const stdStr = `±${s.scoreStdDev.toFixed(2)}`.padEnd(16, ' ');
-      const ciStr = `[${s.confidenceInterval95[0]}, ${s.confidenceInterval95[1]}]`.padEnd(23, ' ');
-      const consStr = `${s.consistencyRate.toFixed(1)}%`.padEnd(11, ' ');
+      const passStr = `${s.passAt1 === null ? 'N/A' : `${s.passAt1.toFixed(1)}%`}`.padEnd(10, ' ');
+      const meanStr = `${s.meanScore === null ? 'N/A' : `${s.meanScore.toFixed(1)}/100`}`.padEnd(18, ' ');
+      const stdStr = `${s.scoreStdDev === null ? 'N/A' : `±${s.scoreStdDev.toFixed(2)}`}`.padEnd(16, ' ');
+      const ciStr = `${s.confidenceInterval95 === null ? 'N/A' : `[${s.confidenceInterval95[0]}, ${s.confidenceInterval95[1]}]`}`.padEnd(23, ' ');
+      const consStr = `${s.consistencyRate === null ? 'N/A' : `${s.consistencyRate.toFixed(1)}%`}`.padEnd(11, ' ');
       const flakyStr = `${s.flakyTasksCount}`.padEnd(11, ' ');
 
       lines.push(
         `| ${agentName.padEnd(16, ' ')} | ${passStr} | ${meanStr} | ${stdStr} | ${ciStr} | ${consStr} | ${flakyStr} |`
+      );
+      lines.push(
+        `  Evaluated ${s.evaluatedTasks} task(s) across ${s.evaluatedTrials} task-trial(s); ${s.infrastructureFailures} infrastructure failure(s).`,
       );
     }
   }

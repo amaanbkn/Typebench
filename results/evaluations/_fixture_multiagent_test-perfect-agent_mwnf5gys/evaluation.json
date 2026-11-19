@@ -1,0 +1,20 @@
+{
+  "runId": "_fixture_multiagent_test-perfect-agent_mwnf5gys",
+  "taskId": "_fixture_multiagent",
+  "agentName": "test-perfect-agent",
+  "status": "solved",
+  "benchmarkTests": {
+    "command": "node test.cjs",
+    "exitCode": 0,
+    "passed": true,
+    "durationMs": 23,
+    "status": "passed",
+    "stdoutSnippet": "Test Passed: 5 + 7 = 12",
+    "stderrSnippet": ""
+  },
+  "changedFiles": [
+    "calc.cjs"
+  ],
+  "durationMs": 254,
+  "timestamp": "2026-11-19T10:40:16.752Z"
+}

@@ -1,0 +1,20 @@
+{
+  "runId": "fixture-protocol-task_test-protocol-solver_mw6p6ro6",
+  "taskId": "fixture-protocol-task",
+  "agentName": "test-protocol-solver",
+  "status": "solved",
+  "benchmarkTests": {
+    "command": "node test.cjs",
+    "exitCode": 0,
+    "passed": true,
+    "durationMs": 36,
+    "status": "passed",
+    "stdoutSnippet": "",
+    "stderrSnippet": ""
+  },
+  "changedFiles": [
+    "calc.cjs"
+  ],
+  "durationMs": 273,
+  "timestamp": "2026-11-07T17:49:08.465Z"
+}

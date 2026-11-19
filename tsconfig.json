@@ -21,9 +21,13 @@
     }
   },
   "include": [
+    "dataset/**/*",
+    "evaluator/**/*",
+    "harness/**/*",
     "harness/src/**/*",
     "agents/**/*",
     "scripts/**/*",
+    "scoring/**/*",
     "results/leaderboard/**/*"
   ],
   "exclude": [

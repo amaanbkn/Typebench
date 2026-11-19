@@ -8,7 +8,7 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { verifyReleaseCheckpoint, DatasetReleaseCheckpoint } from '../dataset/freeze.js';
-import { executeAgentOnTask } from '../agents/agent-runner.js';
+import { executeAgentOnTask, getAgent } from '../agents/agent-runner.js';
 import { evaluateRun } from '../evaluator/evaluator.js';
 import { scoreRun } from '../scoring/scorer.js';
 
@@ -32,6 +32,9 @@ export interface BenchmarkRunReport {
   releaseVersion: string;
   datasetFingerprint: string;
   agentName: string;
+  agentType?: string;
+  provider?: string;
+  model?: string;
   timestamp: string;
   totalTasks: number;
   evaluatedTasks: number;
@@ -62,6 +65,7 @@ export async function runBenchmarkOnRelease(
   options: BenchmarkExecutionOptions = {}
 ): Promise<BenchmarkRunReport> {
   const startTime = Date.now();
+  const registeredAgent = getAgent(agentName);
   const tasksDir = options.tasksDir ?? path.resolve(process.cwd(), 'tasks');
   const outputDir =
     options.outputDir ?? path.resolve(process.cwd(), 'results/benchmark-runs');
@@ -95,7 +99,10 @@ export async function runBenchmarkOnRelease(
   console.log(`[TypeBench] Starting Benchmark Run`);
   console.log(`========================================`);
   console.log(`Release File : ${path.basename(releasePath)}`);
-  console.log(`Agent        : ${agentName}\n`);
+  console.log(`Agent        : ${agentName}${registeredAgent?.agentType ? ` (${registeredAgent.agentType})` : ''}`);
+  if (registeredAgent?.provider) console.log(`Provider     : ${registeredAgent.provider}`);
+  if (registeredAgent?.model) console.log(`Model        : ${registeredAgent.model}`);
+  console.log('');
 
   // 1. Pre-execution SHA-256 Tamper Verification
   if (!options.skipIntegrityCheck) {
@@ -229,6 +236,9 @@ export async function runBenchmarkOnRelease(
     releaseVersion: release.version,
     datasetFingerprint: release.datasetFingerprint,
     agentName,
+    agentType: registeredAgent?.agentType,
+    provider: registeredAgent?.provider,
+    model: registeredAgent?.model,
     timestamp: new Date().toISOString(),
     totalTasks: tasksToRun.length,
     evaluatedTasks: evaluatedCount,
@@ -268,6 +278,9 @@ export function formatBenchmarkReportSummary(report: BenchmarkRunReport): string
   );
 
   lines.push(`Benchmark Run ID    : ${report.benchmarkRunId}`);
+  if (report.agentType) lines.push(`Agent Type          : ${report.agentType}`);
+  if (report.provider) lines.push(`Provider            : ${report.provider}`);
+  if (report.model) lines.push(`Model               : ${report.model}`);
   lines.push(`Release Version     : v${report.releaseVersion}`);
   lines.push(`Dataset Fingerprint : ${report.datasetFingerprint}`);
   lines.push(`Execution Timestamp : ${report.timestamp}`);
