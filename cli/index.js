@@ -64,11 +64,13 @@ program
   .requiredOption('-a, --agent <name>', 'registered agent adapter')
   .option('-r, --release <path-or-version>', 'release file or version', '0.2.0')
   .option('-l, --limit <n>', 'run only the first n tasks')
+  .option('--resume', 'resume by skipping tasks with completed scores')
   .option('--timeout <seconds>', 'task timeout', '300')
   .option('-v, --verbose', 'show detailed execution logs')
   .action((options) => {
     const args = ['--release', options.release, '--agent', options.agent, '--timeout', options.timeout];
     if (options.limit) args.push('--limit', options.limit);
+    if (options.resume) args.push('--resume');
     if (options.verbose) args.push('--verbose');
     runEntry('harness/run-benchmark.ts', args);
   });

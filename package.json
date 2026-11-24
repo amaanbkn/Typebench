@@ -2,16 +2,28 @@
   "name": "typebench",
   "version": "1.0.0",
   "description": "TypeScript-specific benchmark for AI coding agents",
+  "workspaces": [
+    "web"
+  ],
   "type": "module",
   "main": "./cli/index.js",
   "bin": {
     "typebench": "./cli/index.js"
   },
   "scripts": {
-    "build": "tsc",
+    "build": "tsc && npm --workspace web run build",
+    "build:web": "npm --workspace web run build",
     "dev": "TYPEBENCH_SOURCE=1 node cli/index.js",
-    "test": "find agents dataset evaluator harness scoring -type f -name 'test-*.ts' -print0 | xargs -0 -n1 tsx && node cli/test-load-env.js",
-    "typecheck": "tsc --noEmit",
+    "dev:web": "npm --workspace web run dev",
+    "test": "find agents dataset evaluator harness scoring -type f -name 'test-*.ts' -print0 | xargs -0 -n1 tsx && node cli/test-load-env.js && tsx scripts/test-export-web-data.ts",
+    "typecheck": "tsc --noEmit && npm --workspace web run typecheck",
+    "preview:web": "npm --workspace web run preview",
+    "export:web": "tsx scripts/export-web-data.ts",
+    "dry-run": "tsx scripts/dry-run.ts",
+    "summarize:transcripts": "tsx scripts/summarize-transcripts.ts",
+    "baselines:ts-solver": "node cli/index.js run-all --release 0.2.0 --agent ts-solver --trials 3",
+    "baselines:openai": "node cli/index.js run-all --release 0.2.0 --agent openai --trials 3",
+    "baselines:nemotron": "node cli/index.js run-all --release 0.2.0 --agent nemotron --trials 3",
     "typebench": "node cli/index.js",
     "prepare-dataset": "tsx dataset/build-dataset.ts",
     "validate": "tsx dataset/validate-readiness.ts",

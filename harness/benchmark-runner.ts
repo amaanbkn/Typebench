@@ -49,6 +49,7 @@ export interface BenchmarkRunReport {
 
 export interface BenchmarkExecutionOptions {
   limit?: number;
+  resume?: boolean;
   timeoutSec?: number;
   verbose?: boolean;
   outputDir?: string;
@@ -140,6 +141,49 @@ export async function runBenchmarkOnRelease(
   for (let i = 0; i < tasksToRun.length; i++) {
     const taskEntry = tasksToRun[i];
     const taskDir = path.join(tasksDir, taskEntry.taskId);
+
+    if (options.resume) {
+      // Check if a previous successful or evaluated score for this task and agent exists
+      const scoresDir = path.resolve(process.cwd(), 'results/scores');
+      if (fs.existsSync(scoresDir)) {
+        const candidateScores = fs.readdirSync(scoresDir).filter(
+          (d) => d.startsWith(`${taskEntry.taskId}_${agentName}_`)
+        );
+        if (candidateScores.length > 0) {
+          const latestScoreDir = path.join(scoresDir, candidateScores[candidateScores.length - 1]);
+          const scoreFilePath = path.join(latestScoreDir, 'score.json');
+          if (fs.existsSync(scoreFilePath)) {
+            try {
+              const prevScore = JSON.parse(fs.readFileSync(scoreFilePath, 'utf8'));
+              if (prevScore.status === 'solved' || prevScore.status === 'failed') {
+                console.log(`[Task ${i + 1}/${tasksToRun.length}] ${taskEntry.taskId}: Resuming (already evaluated with status: ${prevScore.status})`);
+                const taskOutcome: TaskBenchmarkResult = {
+                  taskId: taskEntry.taskId,
+                  runId: prevScore.runId,
+                  repository: taskEntry.repository,
+                  category: taskEntry.category,
+                  difficulty: taskEntry.difficulty,
+                  baseCommit: taskEntry.baseCommit,
+                  status: prevScore.status,
+                  score: prevScore.score,
+                  maxScore: prevScore.maxScore,
+                  isAvailable: prevScore.isAvailable,
+                  durationMs: prevScore.durationMs || 0,
+                  patchLines: 0,
+                };
+                taskResults.push(taskOutcome);
+                evaluatedCount++;
+                if (prevScore.status === 'solved') solvedCount++;
+                else failedCount++;
+                continue;
+              }
+            } catch {
+              // ignore and re-run
+            }
+          }
+        }
+      }
+    }
 
     console.log(`----------------------------------------`);
     console.log(
