@@ -1,0 +1,33 @@
+{
+  "benchmarkRunId": "benchmark_v0.2.0_openai_2026-11-24_mwufizvb",
+  "releaseVersion": "0.2.0",
+  "datasetFingerprint": "sha256:7cf632e0304c6a17d563eaa9fe305ae4d33eeec4499157ccc3ced4a0df8e2742",
+  "agentName": "openai",
+  "agentType": "model-backed",
+  "provider": "openai-responses",
+  "timestamp": "2026-11-24T08:25:10.680Z",
+  "totalTasks": 1,
+  "evaluatedTasks": 1,
+  "solvedTasks": 0,
+  "failedTasks": 1,
+  "infrastructureFailures": 0,
+  "passRate": 0,
+  "meanScore": 0,
+  "totalDurationMs": 3,
+  "tasks": [
+    {
+      "taskId": "hono-1096d66",
+      "runId": "hono-1096d66_openai_mwufizvb",
+      "repository": "hono",
+      "category": "bug_fix",
+      "difficulty": "easy",
+      "baseCommit": "c4a44071eee614c7317403f3534cd213d3f0e0b3",
+      "status": "no_changes",
+      "score": 0,
+      "maxScore": 100,
+      "isAvailable": true,
+      "durationMs": 0,
+      "patchLines": 0
+    }
+  ]
+}

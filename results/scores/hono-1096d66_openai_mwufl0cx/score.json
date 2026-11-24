@@ -1,0 +1,32 @@
+{
+  "runId": "hono-1096d66_openai_mwufl0cx",
+  "taskId": "hono-1096d66",
+  "agentName": "openai",
+  "score": null,
+  "maxScore": 100,
+  "components": {
+    "benchmarkTests": {
+      "weight": 70,
+      "score": 0,
+      "maxScore": 70,
+      "status": "error"
+    },
+    "regressionTests": {
+      "weight": 15,
+      "score": 0,
+      "maxScore": 15,
+      "status": "unavailable"
+    },
+    "typecheck": {
+      "weight": 15,
+      "score": 0,
+      "maxScore": 15,
+      "status": "unavailable"
+    }
+  },
+  "status": "agent_error",
+  "isAvailable": false,
+  "evaluationStatus": "agent_error",
+  "durationMs": 0,
+  "timestamp": "2026-11-24T08:26:44.627Z"
+}

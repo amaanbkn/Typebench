@@ -12,6 +12,7 @@ export type ScoreStatus =
   | 'solved'
   | 'failed'
   | 'no_changes'
+  | 'agent_error'
   | 'timeout'
   | 'infrastructure_failure'
   | 'invalid_task';
@@ -71,7 +72,7 @@ export function computeScore(evaluation: EvaluationResult): ScoreResult {
   } = evaluation;
 
   // Handle Infrastructure Failures & Invalid Tasks (Score is unavailable, not penalizing agent)
-  if (evalStatus === 'infrastructure_failure' || evalStatus === 'invalid_task') {
+  if (evalStatus === 'infrastructure_failure' || evalStatus === 'invalid_task' || evalStatus === 'agent_error') {
     return {
       runId,
       taskId,

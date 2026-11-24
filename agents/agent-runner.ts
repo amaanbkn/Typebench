@@ -206,6 +206,7 @@ export async function executeAgentOnTask(
   const runId = `${taskConfig.taskId}_${agent.name}_${Date.now().toString(36)}`;
   const workspacePath = path.join(tempBaseDir, runId);
   const runOutputDir = path.join(runsBaseDir, runId);
+  let agentInitialized = false;
 
   fs.mkdirSync(tempBaseDir, { recursive: true });
 
@@ -219,6 +220,7 @@ export async function executeAgentOnTask(
     if (agent.initialize) {
       await agent.initialize();
     }
+    agentInitialized = true;
 
     // 3. Clone repository and checkout baseCommit in isolated workspace
     if (options.verbose) {
@@ -263,6 +265,7 @@ export async function executeAgentOnTask(
       baseCommit: taskConfig.baseCommit,
       workspacePath,
       timeoutMs,
+      runOutputDir,
       environment: {
         nodeVersion: process.version,
         packageManager: taskConfig.packageManager || 'npm',
@@ -319,6 +322,8 @@ export async function executeAgentOnTask(
     // 6. Capture Git modifications and unified patch
     const { changedFiles, patch } =
       await captureWorkspacePatch(workspacePath);
+    const emptyPatch = changedFiles.length === 0 || patch === '(no changes made by agent)' || patch.trim().length === 0;
+    const agentError = agent.name === 'openai' && agentOutput.status === 'completed' && emptyPatch;
 
     const durationMs = Date.now() - startTime;
 
@@ -329,15 +334,15 @@ export async function executeAgentOnTask(
       agentType: agentOutput.agentType ?? agent.agentType,
       provider: agentOutput.provider ?? agent.provider,
       model: agentOutput.model ?? agent.model,
-      status: agentOutput.status,
-      exitCode: agentOutput.exitCode,
+      status: agentError ? 'agent_error' : agentOutput.status,
+      exitCode: agentError ? 1 : agentOutput.exitCode,
       durationMs,
       changedFiles,
       patch,
       stdout: agentOutput.stdout,
-      stderr: agentOutput.stderr,
+      stderr: agentError ? 'OpenAI agent completed without modifying the task workspace.' : agentOutput.stderr,
       tokensUsed: agentOutput.tokensUsed,
-      error: agentOutput.error,
+      error: agentError ? 'OpenAI agent produced no workspace changes.' : agentOutput.error,
       timestamp: new Date().toISOString(),
     };
 
@@ -373,7 +378,7 @@ export async function executeAgentOnTask(
       agentType: agent.agentType,
       provider: agent.provider,
       model: agent.model,
-      status: 'infrastructure_failure',
+      status: agent.name === 'openai' && !agentInitialized ? 'agent_error' : 'infrastructure_failure',
       exitCode: 1,
       durationMs,
       changedFiles: [],
@@ -392,6 +397,17 @@ export async function executeAgentOnTask(
         JSON.stringify(finalResult, null, 2),
         'utf-8',
       );
+      if (agent.name === 'openai' && !fs.existsSync(path.join(runOutputDir, 'transcript.json'))) {
+        fs.writeFileSync(
+          path.join(runOutputDir, 'transcript.json'),
+          JSON.stringify([{
+            timestamp: new Date().toISOString(),
+            event: 'agent_error',
+            error: finalResult.error,
+          }], null, 2),
+          'utf-8',
+        );
+      }
     } catch {
       // Ignore artifact write errors.
     }

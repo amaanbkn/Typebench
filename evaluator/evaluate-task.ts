@@ -74,6 +74,8 @@ Options:
       ? '⏳ [TIMEOUT]'
       : result.status === 'infrastructure_failure'
       ? '⚠️  [INFRASTRUCTURE FAILURE]'
+      : result.status === 'agent_error'
+      ? '⚠️  [AGENT ERROR]'
       : '🚫 [INVALID TASK]';
 
   console.log(`----------------------------------------`);

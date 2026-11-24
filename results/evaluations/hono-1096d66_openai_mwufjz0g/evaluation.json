@@ -1,0 +1,18 @@
+{
+  "runId": "hono-1096d66_openai_mwufjz0g",
+  "taskId": "hono-1096d66",
+  "agentName": "openai",
+  "status": "agent_error",
+  "benchmarkTests": {
+    "command": "bun run test -- src/client/client.test.ts",
+    "exitCode": 1,
+    "passed": false,
+    "durationMs": 0,
+    "status": "error",
+    "stderrSnippet": "Agent runner error: OPENAI_API_KEY is not configured."
+  },
+  "changedFiles": [],
+  "durationMs": 1,
+  "error": "Agent runner error: OPENAI_API_KEY is not configured.",
+  "timestamp": "2026-11-24T08:25:56.226Z"
+}

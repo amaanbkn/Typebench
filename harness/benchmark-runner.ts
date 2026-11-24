@@ -209,6 +209,8 @@ export async function runBenchmarkOnRelease(
         ? '❌'
         : scoreResult.status === 'infrastructure_failure'
         ? '⚠️ '
+        : scoreResult.status === 'agent_error'
+        ? '⚠️ '
         : '❓';
 
     console.log(
@@ -331,6 +333,8 @@ export function formatBenchmarkReportSummary(report: BenchmarkRunReport): string
         : t.status === 'failed'
         ? '❌'
         : t.status === 'infrastructure_failure'
+        ? '⚠️ '
+        : t.status === 'agent_error'
         ? '⚠️ '
         : '❓';
     lines.push(

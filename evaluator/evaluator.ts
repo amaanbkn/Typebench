@@ -17,6 +17,7 @@ export type EvaluationStatus =
   | 'solved'
   | 'failed'
   | 'no_changes'
+  | 'agent_error'
   | 'timeout'
   | 'infrastructure_failure'
   | 'invalid_task';
@@ -422,6 +423,29 @@ export async function evaluateRun(
     !runData.patch ||
     runData.patch === '(no changes made by agent)' ||
     runData.patch.trim().length === 0;
+
+  if (runData.status === 'agent_error') {
+    const result: EvaluationResult = {
+      runId: runData.runId,
+      taskId: taskData.taskId,
+      agentName: runData.agentName,
+      status: 'agent_error',
+      benchmarkTests: {
+        command: taskData.testCommand,
+        exitCode: runData.exitCode || 1,
+        passed: false,
+        durationMs: 0,
+        status: 'error',
+        stderrSnippet: runData.error || runData.stderr || 'Agent reported an error.',
+      },
+      changedFiles: runData.changedFiles || [],
+      durationMs: Date.now() - startTime,
+      error: runData.error || runData.stderr || 'Agent reported an error.',
+      timestamp: new Date().toISOString(),
+    };
+    saveEvaluationResult(result, evaluationsBaseDir);
+    return result;
+  }
 
   if (hasNoChanges) {
     const result: EvaluationResult = {

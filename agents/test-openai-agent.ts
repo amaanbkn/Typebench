@@ -5,6 +5,8 @@ import { simpleGit } from 'simple-git';
 import { OpenAIResponsesAgent } from './openai/index.js';
 import { AgentContext } from './base-agent.js';
 import { executeAgentOnTask } from './agent-runner.js';
+import { evaluateRun } from '../evaluator/evaluator.js';
+import { computeScore } from '../scoring/scorer.js';
 
 function assert(condition: boolean, message: string): asserts condition {
   if (!condition) throw new Error(`ASSERTION FAILED: ${message}`);
@@ -21,6 +23,7 @@ async function main() {
 
   const tempRoot = await fs.mkdtemp(path.join(os.tmpdir(), 'typebench-openai-test-'));
   const workspace = path.join(tempRoot, 'workspace');
+  const transcriptDir = path.join(tempRoot, 'direct-run');
   await fs.mkdir(path.join(workspace, 'src'), { recursive: true });
   await fs.writeFile(path.join(workspace, 'src', 'input.ts'), 'export const value = 1;\n', 'utf8');
 
@@ -41,6 +44,7 @@ async function main() {
     baseCommit: '0123456789abcdef',
     workspacePath: workspace,
     timeoutMs: 10_000,
+    runOutputDir: transcriptDir,
     environment: { nodeVersion: process.version, packageManager: 'npm' },
   };
 
@@ -55,7 +59,10 @@ async function main() {
       const requestBody = JSON.parse(String(init?.body)) as { model: string; store: boolean; tools: Array<{ name: string }> ; input: Array<Record<string, unknown>> };
       assert(requestBody.model === 'test-model', 'configured model is sent');
       assert(requestBody.store === false, 'responses are not persisted by the provider');
-      assert(requestBody.tools.some((tool) => tool.name === 'write_file'), 'write tool is advertised');
+      assert(
+        ['list_files', 'read_file', 'write_file', 'run_command'].every((name) => requestBody.tools.some((tool) => tool.name === name)),
+        'all workspace tools are advertised',
+      );
 
       if (callCount === 1) {
         return response({
@@ -99,7 +106,11 @@ async function main() {
     assert(sawToolOutput, 'tool output is sent back on the next Responses API request');
     assert((await fs.readFile(path.join(workspace, 'src', 'input.ts'), 'utf8')).includes('value = 2'), 'write tool changes only the workspace');
     assert(!JSON.stringify(result).includes(secret), 'API key is absent from the persisted agent result');
-    console.log('  ✅ Responses API tool loop, workspace write, metadata, usage, and credential isolation passed.');
+    const transcript = await fs.readFile(path.join(transcriptDir, 'transcript.json'), 'utf8');
+    assert(transcript.includes('"event": "request"') && transcript.includes('"event": "response"'), 'transcript records requests and responses');
+    assert(transcript.includes('"event": "tool_call"') && transcript.includes('"event": "tool_result"'), 'transcript records tool calls and results');
+    assert(!transcript.includes(secret) && !transcript.includes(`Bearer ${secret}`), 'transcript redacts credentials');
+    console.log('  ✅ Responses API tool loop, transcript, metadata, usage, and credential isolation passed.');
 
     const repo = path.join(tempRoot, 'repo');
     const taskDir = path.join(tempRoot, 'tasks', 'fixture-openai-task');
@@ -143,7 +154,29 @@ async function main() {
     assert(runResult.provider === 'openai-responses' && runResult.model === 'test-model', 'agent run carries provider and model metadata');
     const persistedRun = JSON.parse(await fs.readFile(path.join(runsDir, runResult.runId, 'result.json'), 'utf8')) as typeof runResult;
     assert(persistedRun.agentType === 'model-backed' && persistedRun.model === 'test-model', 'run artifact persists model-backed metadata');
+    assert((await fs.readFile(path.join(runsDir, runResult.runId, 'transcript.json'), 'utf8')).includes('"event": "tool_result"'), 'runner persists the transcript beside the run result');
     console.log('  ✅ Registered adapter executes a fixture task and persists its patch and model metadata.');
+
+    globalThis.fetch = async () => response({ id: 'empty-response', status: 'completed', output: [{ type: 'message', content: [{ type: 'output_text', text: 'Here is what I would change.' }] }] });
+    const emptyRun = await executeAgentOnTask(taskDir, 'openai', { timeoutSec: 10, outputRunsDir: runsDir });
+    assert(emptyRun.status === 'agent_error', 'a completed OpenAI response without a workspace edit is an agent error');
+    const emptyEvaluation = await evaluateRun(path.join(runsDir, emptyRun.runId), {
+      tasksDir: path.dirname(taskDir),
+      outputEvaluationsDir: path.join(tempRoot, 'evaluations'),
+    });
+    assert(emptyEvaluation.status === 'agent_error', 'evaluation preserves an OpenAI agent error instead of treating it as no_changes');
+    const emptyScore = computeScore(emptyEvaluation);
+    assert(emptyScore.status === 'agent_error' && emptyScore.score === null && !emptyScore.isAvailable, 'agent errors are excluded from benchmark scoring');
+    console.log('  ✅ Empty OpenAI patches remain explicit agent errors and are not scored as failures.');
+
+    const savedApiKey = process.env.OPENAI_API_KEY;
+    delete process.env.OPENAI_API_KEY;
+    const unconfiguredRun = await executeAgentOnTask(taskDir, 'openai', { timeoutSec: 10, outputRunsDir: runsDir });
+    if (savedApiKey !== undefined) process.env.OPENAI_API_KEY = savedApiKey;
+    assert(unconfiguredRun.status === 'agent_error', 'OpenAI initialization errors are not converted into no_changes');
+    const initializationTranscript = await fs.readFile(path.join(runsDir, unconfiguredRun.runId, 'transcript.json'), 'utf8');
+    assert(initializationTranscript.includes('OPENAI_API_KEY is not configured'), 'initialization failures are saved in the run transcript');
+    console.log('  ✅ OpenAI setup failures are explicitly reported and logged.');
 
     let retryCount = 0;
     globalThis.fetch = async () => {
@@ -157,8 +190,8 @@ async function main() {
 
     globalThis.fetch = async () => response({ id: 'incomplete-response', status: 'incomplete', output: [], incomplete_details: { reason: 'max_output_tokens' } });
     const incomplete = await agent.run(context);
-    assert(incomplete.status === 'failed' && (incomplete.error?.includes('incomplete') ?? false), 'incomplete model output is a task execution failure, not a provider outage');
-    console.log('  ✅ Incomplete model responses are reported separately from provider outages.');
+    assert(incomplete.status === 'agent_error' && (incomplete.error?.includes('incomplete') ?? false), 'incomplete model output is surfaced as an agent error');
+    console.log('  ✅ Incomplete model responses are surfaced as agent errors.');
 
     globalThis.fetch = async (_input, init) => await new Promise<Response>((resolve, reject) => {
       const fallback = setTimeout(() => resolve(response({ id: 'late', status: 'completed', output: [] })), 1000);
@@ -173,8 +206,10 @@ async function main() {
 
     globalThis.fetch = async () => response({ error: { message: `Invalid credential ${secret}` } }, 401);
     const failed = await agent.run(context);
-    assert(failed.status === 'infrastructure_failure', 'provider authentication errors are infrastructure failures');
+    assert(failed.status === 'agent_error', 'provider API errors are surfaced as agent errors');
     assert(!JSON.stringify(failed).includes(secret), 'provider error text is redacted');
+    const failedTranscript = await fs.readFile(path.join(transcriptDir, 'transcript.json'), 'utf8');
+    assert(failedTranscript.includes('Invalid credential [REDACTED]') && failedTranscript.includes('"event": "request_error"'), 'API errors are recorded in the transcript with credentials redacted');
     console.log('  ✅ Provider errors are distinct from task failures and redact credentials.');
 
     process.env.OPENAI_API_KEY = '';

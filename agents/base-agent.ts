@@ -6,6 +6,7 @@
 export type AgentStatus =
   | 'completed'
   | 'failed'
+  | 'agent_error'
   | 'timeout'
   | 'infrastructure_failure';
 
@@ -26,6 +27,7 @@ export interface AgentContext {
   workspacePath: string;
   timeoutMs: number;
   environment: AgentEnvironmentInfo;
+  runOutputDir?: string;
 }
 
 export interface AgentResult {
