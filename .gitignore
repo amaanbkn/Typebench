@@ -17,6 +17,10 @@ yarn-debug.log*
 yarn-error.log*
 results/runs/*
 !results/runs/.gitkeep
+results/transcripts/*
+!results/transcripts/.gitkeep
+results/benchmark-runs/*
+!results/benchmark-runs/.gitkeep
 
 # Environment variables & secrets
 .env
