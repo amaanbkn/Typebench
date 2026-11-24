@@ -219,7 +219,10 @@ async function main() {
     } catch (error) {
       missingKeyError = error instanceof Error ? error.message : String(error);
     }
-    assert(missingKeyError.includes('OPENAI_API_KEY'), 'missing credentials fail before a benchmark run begins');
+    assert(
+      missingKeyError.includes('OPENAI_API_KEY') && missingKeyError.includes('Copy .env.example to .env'),
+      'missing credentials identify the required variable and environment setup',
+    );
     console.log('  ✅ Missing credentials fail clearly during adapter initialization.');
   } finally {
     globalThis.fetch = originalFetch;

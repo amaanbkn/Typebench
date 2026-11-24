@@ -120,8 +120,8 @@ function positiveInt(value: string | undefined, fallback: number, max: number): 
 function loadConfig(): OpenAIConfig {
   const apiKey = process.env.OPENAI_API_KEY?.trim();
   const model = process.env.TYPEBENCH_OPENAI_MODEL?.trim();
-  if (!apiKey) throw new Error('OPENAI_API_KEY is not configured.');
-  if (!model) throw new Error('TYPEBENCH_OPENAI_MODEL is not configured.');
+  if (!apiKey) throw new Error('OPENAI_API_KEY is not configured. Copy .env.example to .env and set OPENAI_API_KEY.');
+  if (!model) throw new Error('TYPEBENCH_OPENAI_MODEL is not configured. Copy .env.example to .env and set TYPEBENCH_OPENAI_MODEL.');
 
   const baseUrl = (process.env.TYPEBENCH_OPENAI_BASE_URL?.trim() || 'https://api.openai.com/v1').replace(/\/+$/, '');
   let parsedUrl: URL;

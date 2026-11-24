@@ -120,6 +120,11 @@ export class OpenRouterAgent extends BaseAgent {
   }
   
   protected async executeAgent(workspace: string, context: TaskContext): Promise<void> {
+    const apiKey = process.env.OPENROUTER_API_KEY?.trim();
+    if (!apiKey) {
+      throw new Error('OPENROUTER_API_KEY is not configured. Copy .env.example to .env and set OPENROUTER_API_KEY.');
+    }
+
     // For API-based agents, write prompt and call API
     await fs.writeFile(path.join(workspace, 'PROMPT.txt'), context.prompt);
     
@@ -127,7 +132,7 @@ export class OpenRouterAgent extends BaseAgent {
     await execa('curl', [
       '-X', 'POST',
       'https://openrouter.ai/api/v1/chat/completions',
-      '-H', `Authorization: Bearer ${process.env.OPENROUTER_API_KEY}`,
+      '-H', `Authorization: Bearer ${apiKey}`,
       '-H', 'Content-Type: application/json',
       '-d', JSON.stringify({
         model: 'anthropic/claude-3.5-sonnet',

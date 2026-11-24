@@ -5,10 +5,13 @@ import { existsSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { loadEnvFile } from './load-env.js';
 
 const scriptDirectory = path.dirname(fileURLToPath(import.meta.url));
 const isBuilt = path.basename(path.dirname(scriptDirectory)) === 'dist';
 const projectDirectory = path.resolve(scriptDirectory, isBuilt ? '../..' : '..');
+
+loadEnvFile(path.join(projectDirectory, '.env'));
 
 function runEntry(sourcePath, args = []) {
   const builtPath = path.join(

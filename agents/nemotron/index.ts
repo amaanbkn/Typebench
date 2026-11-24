@@ -12,7 +12,7 @@ export class NemotronAgent extends AbstractCodingAgent {
   private apiKey: string | undefined;
   readonly model: string;
 
-  constructor(model = 'nvidia/nemotron-4-340b-instruct') {
+  constructor(model = process.env.TYPEBENCH_NEMOTRON_MODEL?.trim() || 'nvidia/nemotron-4-340b-instruct') {
     super();
     this.model = model;
     this.apiKey = process.env.NVIDIA_API_KEY;
@@ -21,7 +21,7 @@ export class NemotronAgent extends AbstractCodingAgent {
   override async initialize(): Promise<void> {
     this.apiKey = process.env.NVIDIA_API_KEY;
     if (!this.apiKey) {
-      console.warn('[NemotronAgent] Warning: NVIDIA_API_KEY environment variable is not set.');
+      console.warn('[NemotronAgent] NVIDIA_API_KEY is not configured. Copy .env.example to .env and set NVIDIA_API_KEY.');
     }
   }
 
@@ -38,8 +38,8 @@ export class NemotronAgent extends AbstractCodingAgent {
         exitCode: 1,
         durationMs: Date.now() - startTime,
         stdout: '',
-        stderr: 'NVIDIA_API_KEY is not configured in the environment.',
-        error: 'Missing NVIDIA_API_KEY. Please export NVIDIA_API_KEY to run the Nemotron agent.',
+        stderr: 'NVIDIA_API_KEY is not configured. Copy .env.example to .env and set NVIDIA_API_KEY.',
+        error: 'NVIDIA_API_KEY is not configured. Copy .env.example to .env and set NVIDIA_API_KEY.',
       };
     }
 

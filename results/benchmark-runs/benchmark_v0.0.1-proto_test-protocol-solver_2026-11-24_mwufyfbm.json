@@ -1,0 +1,31 @@
+{
+  "benchmarkRunId": "benchmark_v0.0.1-proto_test-protocol-solver_2026-11-24_mwufyfbm",
+  "releaseVersion": "0.0.1-proto",
+  "datasetFingerprint": "sha256:6a07ee10fca02c8aa60a72be3a94397738a2b061d580d4180bdb76ee24192fc7",
+  "agentName": "test-protocol-solver",
+  "timestamp": "2026-11-24T08:37:10.873Z",
+  "totalTasks": 1,
+  "evaluatedTasks": 1,
+  "solvedTasks": 1,
+  "failedTasks": 0,
+  "infrastructureFailures": 0,
+  "passRate": 100,
+  "meanScore": 100,
+  "totalDurationMs": 327,
+  "tasks": [
+    {
+      "taskId": "fixture-protocol-task",
+      "runId": "fixture-protocol-task_test-protocol-solver_mwufyfbm",
+      "repository": "calc",
+      "category": "bug_fix",
+      "difficulty": "easy",
+      "baseCommit": "b223fae1f6e8fc9dd3aae6f733968bed4b0b2e20",
+      "status": "solved",
+      "score": 100,
+      "maxScore": 100,
+      "isAvailable": true,
+      "durationMs": 327,
+      "patchLines": 8
+    }
+  ]
+}

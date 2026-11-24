@@ -20,10 +20,8 @@ results/runs/*
 
 # Environment variables & secrets
 .env
-.env.local
-.env.*.local
-.env.production
-.env.development
+.env.*
+!.env.example
 
 # Docker / Temporary sandbox files
 .docker/

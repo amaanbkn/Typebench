@@ -1,0 +1,20 @@
+{
+  "runId": "fixture-protocol-task_mock_mwug0cfz",
+  "taskId": "fixture-protocol-task",
+  "agentName": "mock",
+  "status": "failed",
+  "benchmarkTests": {
+    "command": "node test.cjs",
+    "exitCode": 1,
+    "passed": false,
+    "durationMs": 20,
+    "status": "failed",
+    "stdoutSnippet": "",
+    "stderrSnippet": "Command failed: node test.cjs"
+  },
+  "changedFiles": [
+    "TYPEBENCH_AGENT_SOLUTION.md"
+  ],
+  "durationMs": 252,
+  "timestamp": "2026-11-24T08:38:40.455Z"
+}

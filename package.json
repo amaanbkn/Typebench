@@ -10,7 +10,7 @@
   "scripts": {
     "build": "tsc",
     "dev": "TYPEBENCH_SOURCE=1 node cli/index.js",
-    "test": "find agents dataset evaluator harness scoring -type f -name 'test-*.ts' -print0 | xargs -0 -n1 tsx",
+    "test": "find agents dataset evaluator harness scoring -type f -name 'test-*.ts' -print0 | xargs -0 -n1 tsx && node cli/test-load-env.js",
     "typecheck": "tsc --noEmit",
     "typebench": "node cli/index.js",
     "prepare-dataset": "tsx dataset/build-dataset.ts",

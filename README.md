@@ -23,6 +23,15 @@ See [`docs/methodology.md`](./docs/methodology.md) for curation, reproducibility
 
 ## Setup and checks
 
+Copy the example environment file and add the credentials for the provider you intend to use:
+
+```bash
+cp .env.example .env
+# Edit .env and fill in the values you need.
+```
+
+The CLI loads the project-root `.env` automatically. Variables already exported in the shell take precedence. `.env` is ignored by Git; `.env.example` contains placeholders and is safe to commit.
+
 ```bash
 npm ci
 npm run typecheck
@@ -106,8 +115,8 @@ The leaderboard only compares complete runs from the selected release and omits 
 Adapters are registered in [`agents/agent-runner.ts`](./agents/agent-runner.ts) and implement [`CodingAgent`](./agents/base-agent.ts). `mock` is for harness testing, `ts-solver` is heuristic, and `nemotron` is currently a stub that makes no API call. The `openai` adapter uses the OpenAI Responses API with client-side workspace tools. Configure it as follows:
 
 ```bash
-export OPENAI_API_KEY="<your API key>"
-export TYPEBENCH_OPENAI_MODEL="<model available to your account>"
+cp .env.example .env
+# Edit .env: set OPENAI_API_KEY and TYPEBENCH_OPENAI_MODEL.
 npm run typebench -- run --release 0.2.0 --agent openai --limit 1
 ```
 

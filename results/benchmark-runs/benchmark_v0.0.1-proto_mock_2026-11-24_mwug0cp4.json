@@ -1,0 +1,32 @@
+{
+  "benchmarkRunId": "benchmark_v0.0.1-proto_mock_2026-11-24_mwug0cp4",
+  "releaseVersion": "0.0.1-proto",
+  "datasetFingerprint": "sha256:386254e84fd2439418a545c9d11f51b149779181ec27d08566f78d87736752d5",
+  "agentName": "mock",
+  "agentType": "test-only",
+  "timestamp": "2026-11-24T08:38:40.780Z",
+  "totalTasks": 1,
+  "evaluatedTasks": 1,
+  "solvedTasks": 0,
+  "failedTasks": 1,
+  "infrastructureFailures": 0,
+  "passRate": 0,
+  "meanScore": 0,
+  "totalDurationMs": 324,
+  "tasks": [
+    {
+      "taskId": "fixture-protocol-task",
+      "runId": "fixture-protocol-task_mock_mwug0cp4",
+      "repository": "calc",
+      "category": "bug_fix",
+      "difficulty": "easy",
+      "baseCommit": "a2ea6416917049261797b3e467b0086ac2053d58",
+      "status": "failed",
+      "score": 0,
+      "maxScore": 100,
+      "isAvailable": true,
+      "durationMs": 323,
+      "patchLines": 18
+    }
+  ]
+}
