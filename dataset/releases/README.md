@@ -16,5 +16,4 @@ npm run typebench -- verify --release 0.2.0
 
 The v0.1.0 checkpoint is preserved as a superseded snapshot. Its task checksums
 refer to the task files as they existed before validation metadata and runtime
-commands were corrected. The one-task `releases/typebench-v1.0.0/` directory is
-also an archived legacy format and is not consumed by the current CLI.
+commands were corrected. Canonical releases are stored as checkpoints in `dataset/releases/v*.json`.

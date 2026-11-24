@@ -84,3 +84,14 @@ Task scores are also aggregated into multi-task metrics:
 2. **Mean Score**: Average score across all valid tasks.
 3. **Typecheck Pass Rate**: Percentage of runs where `typecheck.passed === true`.
 4. **Token Efficiency**: Average token consumption per resolved task.
+
+---
+
+## 7. Limitations & Threats to Validity
+
+When interpreting Typebench results, consider several key limitations:
+
+1. **Small Sample Size in Initial Releases**: Canonical release v0.2.0 contains 9 verified tasks across 3 repositories. While each task underwent rigorous reproduction checks, statistical power is constrained. Results should be viewed as indicative case studies rather than exhaustive benchmarks across all TypeScript idioms.
+2. **Contamination Risk from Public Repositories**: All tasks originate from popular public GitHub repositories (Hono, tRPC, Zod). Major LLMs pre-trained on open-source code may have memorized parts of the codebase, PR comments, or commit diffs. While commit messages and PR identifiers are sanitized in prompts, verbatim memorization remains a possibility.
+3. **Heuristic Baseline Limitations**: The included `ts-solver` baseline is a local syntactic/heuristic analyzer, not a machine-learned code generation model. It serves as an infrastructure sanity check and lower-bound baseline rather than a competitive software engineering agent.
+4. **Single-Trial Variance & Stochasticity**: LLM sampling introduces variance across runs. Single-trial evaluations can report misleadingly high or low scores due to temperature and non-determinism. Standard Typebench protocol specifies 3 independent repeated trials (`--trials 3`) to compute sample mean, standard deviation, and confidence intervals.

@@ -21,6 +21,7 @@
     "export:web": "tsx scripts/export-web-data.ts",
     "dry-run": "tsx scripts/dry-run.ts",
     "summarize:transcripts": "tsx scripts/summarize-transcripts.ts",
+    "readme:results": "tsx scripts/update-readme-results.ts",
     "baselines:ts-solver": "node cli/index.js run-all --release 0.2.0 --agent ts-solver --trials 3",
     "baselines:openai": "node cli/index.js run-all --release 0.2.0 --agent openai --trials 3",
     "baselines:nemotron": "node cli/index.js run-all --release 0.2.0 --agent nemotron --trials 3",
