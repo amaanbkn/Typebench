@@ -1,0 +1,186 @@
+{
+  "releaseVersion": "0.2.0",
+  "datasetFingerprint": "sha256:7cf632e0304c6a17d563eaa9fe305ae4d33eeec4499157ccc3ced4a0df8e2742",
+  "agents": [
+    {
+      "name": "ts-solver",
+      "type": "heuristic",
+      "trials": 2,
+      "passRate": 0,
+      "meanScore": 0,
+      "tasks": [
+        {
+          "taskId": "hono-1096d66",
+          "trials": 2,
+          "passedTrials": 0,
+          "passRate": 0,
+          "meanScore": 0,
+          "results": [
+            {
+              "status": "no_changes",
+              "score": 0,
+              "passed": false
+            },
+            {
+              "status": "no_changes",
+              "score": 0,
+              "passed": false
+            }
+          ]
+        },
+        {
+          "taskId": "hono-28a9c12",
+          "trials": 2,
+          "passedTrials": 0,
+          "passRate": 0,
+          "meanScore": 0,
+          "results": [
+            {
+              "status": "no_changes",
+              "score": 0,
+              "passed": false
+            },
+            {
+              "status": "no_changes",
+              "score": 0,
+              "passed": false
+            }
+          ]
+        },
+        {
+          "taskId": "hono-7967760",
+          "trials": 2,
+          "passedTrials": 0,
+          "passRate": 0,
+          "meanScore": 0,
+          "results": [
+            {
+              "status": "no_changes",
+              "score": 0,
+              "passed": false
+            },
+            {
+              "status": "no_changes",
+              "score": 0,
+              "passed": false
+            }
+          ]
+        },
+        {
+          "taskId": "trpc-2c5b6a8",
+          "trials": 2,
+          "passedTrials": 0,
+          "passRate": 0,
+          "meanScore": 0,
+          "results": [
+            {
+              "status": "no_changes",
+              "score": 0,
+              "passed": false
+            },
+            {
+              "status": "no_changes",
+              "score": 0,
+              "passed": false
+            }
+          ]
+        },
+        {
+          "taskId": "trpc-c7360d4",
+          "trials": 2,
+          "passedTrials": 0,
+          "passRate": 0,
+          "meanScore": 0,
+          "results": [
+            {
+              "status": "no_changes",
+              "score": 0,
+              "passed": false
+            },
+            {
+              "status": "no_changes",
+              "score": 0,
+              "passed": false
+            }
+          ]
+        },
+        {
+          "taskId": "trpc-dfbafa8",
+          "trials": 2,
+          "passedTrials": 0,
+          "passRate": 0,
+          "meanScore": 0,
+          "results": [
+            {
+              "status": "no_changes",
+              "score": 0,
+              "passed": false
+            },
+            {
+              "status": "no_changes",
+              "score": 0,
+              "passed": false
+            }
+          ]
+        },
+        {
+          "taskId": "zod-6574e78",
+          "trials": 2,
+          "passedTrials": 0,
+          "passRate": 0,
+          "meanScore": 0,
+          "results": [
+            {
+              "status": "no_changes",
+              "score": 0,
+              "passed": false
+            },
+            {
+              "status": "no_changes",
+              "score": 0,
+              "passed": false
+            }
+          ]
+        },
+        {
+          "taskId": "zod-6c77d02",
+          "trials": 2,
+          "passedTrials": 0,
+          "passRate": 0,
+          "meanScore": 0,
+          "results": [
+            {
+              "status": "no_changes",
+              "score": 0,
+              "passed": false
+            },
+            {
+              "status": "no_changes",
+              "score": 0,
+              "passed": false
+            }
+          ]
+        },
+        {
+          "taskId": "zod-b63db24",
+          "trials": 2,
+          "passedTrials": 0,
+          "passRate": 0,
+          "meanScore": 0,
+          "results": [
+            {
+              "status": "no_changes",
+              "score": 0,
+              "passed": false
+            },
+            {
+              "status": "no_changes",
+              "score": 0,
+              "passed": false
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
