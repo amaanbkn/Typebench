@@ -57,7 +57,7 @@ export function generateLeaderboard(releaseVersion = '0.2.0'): AgentStats[] {
         if (
           report.releaseVersion === release.version &&
           report.totalTasks === release.totalTasks &&
-          !['test-only', 'stub'].includes(report.agentType || (report.agentName === 'mock' ? 'test-only' : report.agentName === 'nemotron' ? 'stub' : 'unknown')) &&
+          !['test-only', 'stub'].includes(report.agentType || (report.agentName === 'mock' ? 'test-only' : 'unknown')) &&
           typeof report.agentName === 'string' &&
           Number.isFinite(report.totalTasks) &&
           Number.isFinite(report.solvedTasks) &&

@@ -323,7 +323,8 @@ export async function executeAgentOnTask(
     const { changedFiles, patch } =
       await captureWorkspacePatch(workspacePath);
     const emptyPatch = changedFiles.length === 0 || patch === '(no changes made by agent)' || patch.trim().length === 0;
-    const agentError = agent.name === 'openai' && agentOutput.status === 'completed' && emptyPatch;
+    const isModelAgent = agent.name === 'openai' || agent.name === 'nemotron';
+    const agentError = isModelAgent && agentOutput.status === 'completed' && emptyPatch;
 
     const durationMs = Date.now() - startTime;
 
@@ -340,9 +341,9 @@ export async function executeAgentOnTask(
       changedFiles,
       patch,
       stdout: agentOutput.stdout,
-      stderr: agentError ? 'OpenAI agent completed without modifying the task workspace.' : agentOutput.stderr,
+      stderr: agentError ? `${agent.name} agent completed without modifying the task workspace.` : agentOutput.stderr,
       tokensUsed: agentOutput.tokensUsed,
-      error: agentError ? 'OpenAI agent produced no workspace changes.' : agentOutput.error,
+      error: agentError ? `${agent.name} agent produced no workspace changes.` : agentOutput.error,
       timestamp: new Date().toISOString(),
     };
 
@@ -371,6 +372,7 @@ export async function executeAgentOnTask(
   } catch (err: any) {
     const durationMs = Date.now() - startTime;
 
+    const isModelAgent = agent.name === 'openai' || agent.name === 'nemotron';
     const finalResult: AgentResult = {
       runId,
       taskId: taskConfig ? taskConfig.taskId : 'unknown',
@@ -378,7 +380,7 @@ export async function executeAgentOnTask(
       agentType: agent.agentType,
       provider: agent.provider,
       model: agent.model,
-      status: agent.name === 'openai' && !agentInitialized ? 'agent_error' : 'infrastructure_failure',
+      status: isModelAgent && !agentInitialized ? 'agent_error' : 'infrastructure_failure',
       exitCode: 1,
       durationMs,
       changedFiles: [],
@@ -397,7 +399,7 @@ export async function executeAgentOnTask(
         JSON.stringify(finalResult, null, 2),
         'utf-8',
       );
-      if (agent.name === 'openai' && !fs.existsSync(path.join(runOutputDir, 'transcript.json'))) {
+      if (isModelAgent && !fs.existsSync(path.join(runOutputDir, 'transcript.json'))) {
         fs.writeFileSync(
           path.join(runOutputDir, 'transcript.json'),
           JSON.stringify([{
