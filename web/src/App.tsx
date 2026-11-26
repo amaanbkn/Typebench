@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import methodology from '../../docs/methodology.md?raw';
+import { parseTaskRoute } from './routes';
 import type {
   Agent,
   AgentTaskResult,
@@ -161,7 +162,7 @@ function TasksPage({ data }: { data: SiteData }) {
 }
 
 function TaskDetailPage({ task, agents }: { task?: BenchmarkTask; agents: Agent[] }) {
-  if (!task) return <EmptyState>That task is not part of this release.</EmptyState>;
+  if (!task) return <EmptyState>Task not found.</EmptyState>;
 
   return (
     <section className="task-detail">
@@ -283,7 +284,8 @@ export default function App() {
     };
   }, []);
 
-  const taskId = route.startsWith('/tasks/') ? decodeURIComponent(route.slice('/tasks/'.length)) : undefined;
+  const taskRoute = parseTaskRoute(route);
+  const taskId = taskRoute.taskId;
   const selectedTask = useMemo(() => data?.tasks.tasks.find((task) => task.id === taskId), [data, taskId]);
 
   return (
@@ -314,9 +316,10 @@ export default function App() {
         {error && <EmptyState><strong>Could not load benchmark data.</strong><span>{error}</span></EmptyState>}
         {data && route === '/' && <LeaderboardPage data={data} />}
         {data && route === '/tasks' && <TasksPage data={data} />}
+        {data && taskRoute.malformed && <EmptyState>Task not found.</EmptyState>}
         {data && taskId && <TaskDetailPage task={selectedTask} agents={data.leaderboard.agents} />}
         {data && route === '/methodology' && <MethodologyPage />}
-        {data && !['/', '/tasks', '/methodology'].includes(route) && !taskId && (
+        {data && !taskRoute.malformed && !['/', '/tasks', '/methodology'].includes(route) && !taskId && (
           <EmptyState>Page not found. Use the navigation above to continue.</EmptyState>
         )}
       </main>
